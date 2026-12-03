@@ -33,7 +33,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{background:var(--bg)}
+html,body{background:var(--bg);touch-action:pan-x pan-y} /* ห้ามซูมด้วยนิ้ว / แตะสองครั้ง (เลื่อนได้ปกติ) */
 body{margin:0;color:var(--ink);font:14px/1.55 var(--font);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
@@ -307,6 +307,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .stat.total .v{font-size:28px}
   .clock{display:none}
 }
+/* มือถือ: ช่องกรอกตัวอักษร 16px ไม่งั้น iPhone ซูมเข้าเองตอนแตะช่อง */
+@media (max-width:900px){ input,select,textarea,.modal input[type=number],.modal input[type=text],.modal input[type=time],.modal select,.srow input,.pfield input,.pfield select{font-size:16px} }
 @media (max-width:520px){ .pfield.pdate{flex:1 1 calc(50% - 5px);max-width:calc(50% - 5px)} .pbar .dnav,.pfield.pwho{flex:1 1 100%;max-width:none} }
 /* มือถือ: ตารางสรุปจ่ายเงิน — ลำดับ + รายชื่อ ติดซ้าย, ยอดรวม ติดขวา เห็นครบตั้งแต่เปิด · บัญชีและรายวันเลื่อนดูตรงกลาง */
 @media (max-width:760px){
@@ -522,7 +524,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 if(typeof CALC === 'undefined') document.getElementById('sub').textContent = 'โหลดกฎคิดเงินไม่ได้ — ตรวจว่าไฟล์ Calc ใน Apps Script เป็นเวอร์ชันล่าสุด';
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-03.4'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
+const PAGE_VERSION = '2026-12-03.5'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1781,6 +1783,11 @@ const DEMO_API = (() => {
     sync(){ return {changed:false}; },
   };
 })();
+
+/* ---------- ห้ามซูมบนมือถือ ----------
+   iPhone ไม่สนคำสั่งห้ามซูมใน meta viewport จึงต้องกันท่าบีบนิ้วด้วยสคริปต์ (เลื่อนหน้า/เลื่อนตารางยังทำได้ปกติ) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive: false});
 
 /* ---------- โหมดมืด / สว่าง + นาฬิกา ---------- */
 $('#btnTheme').onclick = () => {
