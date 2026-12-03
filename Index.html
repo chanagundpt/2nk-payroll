@@ -308,6 +308,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .clock{display:none}
 }
 @media (max-width:520px){ .pfield.pdate{flex:1 1 calc(50% - 5px);max-width:calc(50% - 5px)} .pbar .dnav,.pfield.pwho{flex:1 1 100%;max-width:none} }
+/* มือถือ: ตารางสรุปจ่ายเงิน — ลำดับ + รายชื่อ ติดซ้าย, ยอดรวม ติดขวา เห็นครบตั้งแต่เปิด · บัญชีและรายวันเลื่อนดูตรงกลาง */
+@media (max-width:760px){
+  .ytbl col.c-no{width:34px} .ytbl col.c-nm{width:136px} .ytbl col.c-tot{width:104px}
+  .ytbl th,.ytbl td{padding:9px 8px}
+  .ytbl th.no,.ytbl td.no{position:sticky;left:0;z-index:2;background:var(--card)}
+  .ytbl th.stick,.ytbl td.stick{left:34px;z-index:2;font-size:13px}
+  .ytbl th.tot,.ytbl td.tot{position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-10px 0 12px -10px rgba(0,0,0,.7)}
+  .ytbl td.nm .tag{display:block;width:max-content;margin:2px 0 0}
+  .ytbl tbody tr.yround td.no{background:var(--card2)}
+  .ytbl tr.yround small{display:block;margin:0}
+  .ygroup h2 .amt{font-size:20px}
+}
 @media (max-width:640px){ .shead{display:none} .srow{grid-template-columns:24px 90px minmax(0,1fr) auto} .srow .nm{grid-column:2 / 4} .srow .acts{grid-column:4;grid-row:1 / 3} .srow .bn{grid-column:2} .srow .bk{grid-column:3} }
 
 /* ===== อนิเมชัน (ปิดเองทั้งหมดเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว") ===== */
@@ -510,7 +522,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 if(typeof CALC === 'undefined') document.getElementById('sub').textContent = 'โหลดกฎคิดเงินไม่ได้ — ตรวจว่าไฟล์ Calc ใน Apps Script เป็นเวอร์ชันล่าสุด';
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-03.3'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
+const PAGE_VERSION = '2026-12-03.4'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1388,7 +1400,7 @@ function payTable(g, label, all, dates){
       <colgroup><col class="c-no"><col class="c-nm"><col class="c-bn"><col class="c-ac">${dates.map(() => '<col>').join('')}<col class="c-tot"><\/colgroup>
       <thead><tr><th class="no">ลำดับ<\/th><th class="stick">รายชื่อ<\/th>${none ? '<th colspan="2">จัดกลุ่ม<\/th>' : '<th>บัญชีธนาคาร<\/th><th>เลขบัญชี<\/th>'}${dates.map(d => `<th>${payHead(d)}<\/th>`).join('')}<th class="tot">ยอดรวม<\/th><\/tr><\/thead>
       <tbody>${body || `<tr><td colspan="${5 + dates.length}" class="zero">ไม่มีรายชื่อตามตัวเลือก "แสดงรายชื่อ"<\/td><\/tr>`}<\/tbody>
-      <tfoot><tr><td><\/td><td class="lbl stick">รวม<\/td><td><\/td><td><\/td>${dates.map(d => `<td>${sum[d] ? baht(sum[d]) : '-'}<\/td>`).join('')}<td class="tot">${grand ? baht(grand) : '-'}<\/td><\/tr><\/tfoot>
+      <tfoot><tr><td class="no"><\/td><td class="lbl stick">รวม<\/td><td><\/td><td><\/td>${dates.map(d => `<td>${sum[d] ? baht(sum[d]) : '-'}<\/td>`).join('')}<td class="tot">${grand ? baht(grand) : '-'}<\/td><\/tr><\/tfoot>
     <\/table><\/div><\/div>`;
 }
 
