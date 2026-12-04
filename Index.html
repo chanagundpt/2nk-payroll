@@ -20,6 +20,7 @@
   --good:#4ade80; --good-soft:rgba(74,222,128,.12); --warn:#f87171; --warn-soft:rgba(248,113,113,.12); --ot:#fbbf24; --ot-soft:rgba(251,191,36,.12);
   --shadow:0 1px 0 rgba(255,255,255,.03) inset; --pop:0 12px 32px rgba(0,0,0,.55);
   --font:'Inter','IBM Plex Sans Thai',Tahoma,sans-serif;
+  --gut:clamp(24px,3.2vw,56px); /* ขอบซ้าย-ขวาของเนื้อหา */
   color-scheme:dark;
 }
 :root[data-theme="light"]{
@@ -60,14 +61,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side-foot{border-top:1px solid var(--line);margin-top:8px;padding:12px 8px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .side-foot b{color:var(--ink2);font-weight:500}
 .main{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 24px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px var(--gut);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .crumb{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{color:var(--ink);font-weight:500}
 .crumb i{font-style:normal;margin:0 7px;opacity:.6}
 .clock{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .clock::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
-.wrap{width:100%;max-width:1280px;margin:0 auto;padding:22px 24px 48px}
-body.wide .wrap{max-width:none}
+.wrap{width:100%;padding:22px var(--gut) 48px} /* ทุกหน้าใช้ความกว้างเต็มพื้นที่ เว้นขอบข้างเท่ากัน */
 .phead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:18px}
 .phead > div{flex:1 1 320px;min-width:0}
 .phead h1{font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.4px;margin:0;text-wrap:balance}
@@ -524,7 +524,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 if(typeof CALC === 'undefined') document.getElementById('sub').textContent = 'โหลดกฎคิดเงินไม่ได้ — ตรวจว่าไฟล์ Calc ใน Apps Script เป็นเวอร์ชันล่าสุด';
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-03.5'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
+const PAGE_VERSION = '2026-12-04.1'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1092,7 +1092,6 @@ function showView(v){
   $('#viewDay').hidden = v !== 'day';
   $('#viewPerson').hidden = v !== 'person';
   $('#viewPay').hidden = v !== 'pay';
-  document.body.classList.toggle('wide', v === 'pay');
   if(v === 'person'){ initPerson(); renderPerson(); }
   if(v === 'pay') renderPay();
   // หน้ารายวันไม่ได้วาดใหม่ตอนสลับแท็บ → เล่นกับของที่แสดงอยู่ (ถ้ากำลังโหลดวันใหม่ ปล่อยให้ render() เล่นเอง)
