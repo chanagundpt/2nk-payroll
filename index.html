@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<!-- ===== ไฟล์นี้ของโปรเจ็กต์ "2NK คิดเงินพนักงานรายวัน" เท่านั้น — ห้ามวางในโปรเจ็กต์แอปลงเวลา (ลิงก์ที่พนักงานสแกน) ===== -->
+<!-- ===== หน้าเว็บ "2NK คิดเงินพนักงานรายวัน" — เปิดจาก GitHub Pages แล้วเรียกหลังบ้าน Apps Script (doPost ใน Api.gs) ด้วยรหัสผ่าน ===== -->
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2NK คิดเงิน">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>2NK คิดเงินพนักงานรายวัน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,7 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side-foot{border-top:1px solid var(--line);margin-top:8px;padding:12px 8px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .side-foot b{color:var(--ink2);font-weight:500}
 .main{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px var(--gut);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) var(--gut) 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .crumb{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{color:var(--ink);font-weight:500}
 .crumb i{font-style:normal;margin:0 7px;opacity:.6}
@@ -128,6 +137,17 @@ tfoot td{font-weight:600;border-bottom:0}
 .pcard .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .pcard .top .nm{font-weight:600}
 .pcard .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* ----- หน้าเข้าสู่ระบบ ----- */
+.login{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
+.login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;padding:26px 22px 22px}
+.login .logo{width:46px;height:46px;font-size:15px;border-radius:13px}
+.login h2{margin:6px 0 0;font-size:20px;font-weight:600}
+.login p{margin:0;color:var(--muted);font-size:13px}
+.login input{border:1px solid var(--line2);background:var(--card2);border-radius:10px;padding:11px 12px;font-size:16px;width:100%}
+.login .btn{justify-content:center;padding:11px 14px;font-size:15px}
+.login .err{color:var(--warn);font-size:13px;min-height:1.2em}
+.side-foot a{color:var(--ink2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 /* ----- หน้าต่าง / toast ----- */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -292,8 +312,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .tab{flex:1;flex-direction:column;gap:2px;padding:6px 4px;font-size:11px;text-align:center;justify-content:center}
   .tab .cnt{display:none}
   .side > .tab{flex:0 0 auto;width:auto;min-width:64px}
-  .main{padding-bottom:72px}
-  .topbar{padding:10px 16px}
+  .main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .topbar{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
   .wrap{padding:16px 16px 32px}
   .phead h1{font-size:22px}
 }
@@ -517,14 +537,9 @@ function diagnoseScript_(){
 window.addEventListener('unhandledrejection', e => { const s = document.getElementById('sub'); if(s) s.textContent = 'หน้าเว็บผิดพลาด: ' + (e.reason && e.reason.message || e.reason); });
 </script>
 <script>
-/* กฎคิดเงินมาจาก Calc.gs (ไฟล์เดียวกับที่เซิร์ฟเวอร์ใช้เขียนชีต "คิดเงิน") */
-<?!= calcScript_() ?>
-</script>
-<script>
-if(typeof CALC === 'undefined') document.getElementById('sub').textContent = 'โหลดกฎคิดเงินไม่ได้ — ตรวจว่าไฟล์ Calc ใน Apps Script เป็นเวอร์ชันล่าสุด';
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-04.1'; // เลขของไฟล์ Index นี้ — ใช้เช็กว่าวาง Index ล่าสุดแล้ว
+const PAGE_VERSION = '2026-12-04.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -544,11 +559,71 @@ function showSync(sync){
 }
 function fail(e){ console.error(e); toast('ผิดพลาด: ' + (e && e.message || e), 5000); }
 
-const MODE = (typeof google !== 'undefined' && google.script && google.script.run) ? 'gas' : 'demo';
+/* หลังบ้าน: เว็บแอป Apps Script (Deploy แบบ "ทุกคน" — ทุกคำสั่งต้องมีรหัสผ่าน ตรวจใน doPost ของ Api.gs) */
+const API_URL = 'https:\/\/script.google.com/macros/s/AKfycby8dRBwVEoVdCb3J6FSjq4XWZLaDnSde7RdZNT6b1e1sqv9fZ3DNmOYsbD1pIjoqsiX/exec';
+/* gas = เปิดในหน้า /exec เดิม · remote = เปิดจาก GitHub Pages (หรือใส่ ?remote) · demo = เปิดไฟล์ตรงๆ ใช้ข้อมูลตัวอย่าง */
+const MODE = (typeof google !== 'undefined' && google.script && google.script.run) ? 'gas'
+  : (/\.github\.io$/.test(location.hostname) || /[?&]remote\b/.test(location.search)) ? 'remote' : 'demo';
 function call(fn, args){
   if(MODE === 'demo') return new Promise((ok, no) => { try{ ok(JSON.parse(JSON.stringify(DEMO_API[fn](args || {})))); }catch(e){ no(e); } });
+  if(MODE === 'remote') return remoteCall(fn, args || {});
   return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(fn, args || {}));
 }
+
+/* ---------- รหัสผ่าน: เก็บเฉพาะค่าแฮช (SHA-256) ไว้ในเครื่องนี้ ไม่เก็บรหัสจริง ---------- */
+const KEY_LS = 'payroll.key';
+const getKey = () => { try{ return localStorage.getItem(KEY_LS) || ''; }catch(e){ return ''; } };
+const setKey = k => { try{ if(k) localStorage.setItem(KEY_LS, k); else localStorage.removeItem(KEY_LS); }catch(e){} };
+async function sha256(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function post(body){
+  let res;
+  try{ res = await fetch(API_URL, {method: 'POST', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)}); }
+  catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+  try{ return await res.json(); }
+  catch(e){ throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง: ตรวจว่าวางไฟล์ Api ใน Apps Script และ Deploy เป็น "ทุกคน" แล้ว'); }
+}
+let LOGIN = null;
+async function remoteCall(fn, args){
+  for(let i = 0; i < 5; i++){
+    let key = getKey();
+    if(!key){ await needLogin(); key = getKey(); }
+    const j = await post({fn, args, key});
+    if(j.ok) return j.result;
+    if(!j.auth) throw new Error(j.error || 'ผิดพลาด');
+    setKey(''); await needLogin(j.error);
+  }
+  throw new Error('เข้าสู่ระบบไม่สำเร็จ');
+}
+/** หน้าใส่รหัสผ่าน (คำสั่งที่รออยู่หลายอันใช้หน้าเดียวกัน) */
+function needLogin(msg){
+  if(LOGIN) return LOGIN;
+  LOGIN = new Promise(done => {
+    const el = document.createElement('div'); el.className = 'login';
+    el.innerHTML = `<form class="card" autocomplete="on"><div class="logo">2NK<\/div><h2>2NK คิดเงินพนักงาน<\/h2><p>ใส่รหัสผ่านเพื่อดูข้อมูลค่าแรง เครื่องนี้จะจำไว้ ไม่ต้องใส่ซ้ำ<\/p>
+      <input type="text" name="username" value="2nk-payroll" autocomplete="username" hidden>
+      <input type="password" id="lgPass" autocomplete="current-password" placeholder="รหัสผ่าน" required>
+      <div class="err" id="lgErr">${h(msg || '')}<\/div><button class="btn primary" id="lgGo">เข้าสู่ระบบ<\/button><\/form>`;
+    document.body.appendChild(el);
+    const inp = $('#lgPass', el), btn = $('#lgGo', el), err = $('#lgErr', el);
+    setTimeout(() => inp.focus(), 50);
+    $('form', el).onsubmit = async e => {
+      e.preventDefault();
+      const pw = inp.value; if(!pw) return;
+      btn.disabled = true; btn.textContent = 'กำลังตรวจ…'; err.textContent = '';
+      try{
+        const key = await sha256(pw), j = await post({fn: 'ping', args: {}, key});
+        if(j.ok){ setKey(key); el.remove(); LOGIN = null; done(); return; }
+        err.textContent = j.error || 'รหัสผ่านไม่ถูกต้อง';
+      }catch(x){ err.textContent = x.message || String(x); }
+      btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; inp.select();
+    };
+  });
+  return LOGIN;
+}
+function logout(){ setKey(''); location.reload(); }
 
 /* ================= อนิเมชัน =================
    เพิ่มเฉพาะการเคลื่อนไหว (CSS อยู่ท้ายส่วน style) — เล่นตอนข้อมูลมาครั้งแรก และตอนผู้ใช้เปลี่ยนแท็บ / วันที่ / ช่วงวันที่ / ตัวกรอง เท่านั้น:
@@ -1801,7 +1876,17 @@ tickClock(); setInterval(tickClock, 20000);
 movePill();
 
 if(MODE === 'demo') $('#demo').hidden = false;
-boot();
+if(MODE === 'remote'){ const f = $('.side-foot'); f.insertAdjacentHTML('beforeend', '<br><a id="btnLogout">ออกจากระบบ<\/a>'); $('#btnLogout').onclick = logout; }
+/** กฎคิดเงินอยู่ใน Calc.gs บนเซิร์ฟเวอร์ (ชุดเดียวกับที่ใช้เขียนชีต "คิดเงิน") → โหลดมาใช้ในหน้าเว็บก่อนเริ่ม */
+async function start(){
+  if(typeof CALC === 'undefined' && MODE === 'remote'){
+    try{ const src = await call('calc'); const sc = document.createElement('script'); sc.text = src; document.head.appendChild(sc); }
+    catch(e){ $('#sub').textContent = 'โหลดกฎคิดเงินไม่ได้: ' + (e && e.message || e); return; }
+  }
+  if(typeof CALC === 'undefined'){ $('#sub').textContent = 'โหลดกฎคิดเงินไม่ได้ — ตรวจว่าไฟล์ Calc ใน Apps Script เป็นเวอร์ชันล่าสุด'; return; }
+  boot();
+}
+start();
 </script>
 </body>
 </html>
