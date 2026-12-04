@@ -367,8 +367,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   @keyframes fx-head{from{opacity:0;transform:translateY(8px)}}
   .phead.fx-head{animation:fx-head .6s cubic-bezier(.16,1,.3,1)}
   /* แถบไฮไลต์เมนู: เลื่อนไปยังเมนูที่เลือก */
-  .navpill.ready{transition:transform .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1),height .5s cubic-bezier(.16,1,.3,1),opacity .3s}
-  .tab{transition:color .35s ease,background-color .3s ease}
+  .navpill.ready{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1),opacity .3s}
+  .tab{transition:color .6s ease,background-color .3s ease}
   /* ปุ่ม / ชิป ของหน้าหลัก (ปุ่มในหน้าต่างกรอกข้อมูลไม่ใส่ เพราะกดถี่) */
   .wrap .btn,.wrap .chip,.topbar .btn{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
   .wrap .btn:not(:disabled):active,.wrap .chip:active,.topbar .btn:active,.tab:active{transform:scale(.97)}
@@ -548,7 +548,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-04.5'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_VERSION = '2026-12-04.6'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
