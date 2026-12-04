@@ -302,6 +302,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .stabs .tab{width:auto;border:1px solid var(--line2);border-radius:999px;padding:5px 14px}
 .stabs .tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
+/* แถบไฮไลต์ไหลของชุดตัวเลือก (ชิปวันที่ / ปุ่มลัดช่วงวันที่ / ตัวเลือกในหน้าต่าง) — ตัวที่เลือกโปร่งพื้น ให้แถบเป็นพื้นแทน (สีเดิม) */
+.glide{position:relative}
+.glide > .chip,.glide > .tab{position:relative;z-index:1}
+.glide > .chip.on,.glide > .tab.on{background:transparent;border-color:transparent}
+.gpill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--accent);pointer-events:none;opacity:0}
+/* ของที่อยู่แถวเดียวกันสูงเท่ากัน: คอม 40px · มือถือ 44px */
+.pfield select,.pfield input,.pbar .dnav .btn,.toolbar .btn,.srow input,.srow .acts .btn,.prow input:not([type=checkbox]),.prow .btn,
+.modal input[type=number],.modal input[type=text],.modal input[type=time],.modal input[type=date],.modal select{height:40px}
+.pbar .dnav .btn,.toolbar .btn,.srow .acts .btn,.prow .btn{justify-content:center}
+
 /* ----- จอแคบ ----- */
 @media (max-width:1100px){ .ytop{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:900px){
@@ -328,6 +338,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .clock{display:none}
 }
 /* มือถือ: ช่องกรอกตัวอักษร 16px ไม่งั้น iPhone ซูมเข้าเองตอนแตะช่อง */
+@media (max-width:900px){
+  .pfield select,.pfield input,.pbar .dnav .btn,.toolbar .btn,.srow input,.srow .acts .btn,.prow input:not([type=checkbox]),.prow .btn,
+  .modal input[type=number],.modal input[type=text],.modal input[type=time],.modal input[type=date],.modal select{height:44px}
+}
 @media (max-width:900px){ input,select,textarea,.modal input[type=number],.modal input[type=text],.modal input[type=time],.modal select,.srow input,.pfield input,.pfield select{font-size:16px} }
 /* มือถือ: ใช้งานแบบแอป — ทั้งหน้าไม่เด้ง แถบบนกับเมนูล่างอยู่นิ่ง เลื่อนได้เฉพาะเนื้อหาตรงกลาง และไม่มีแถบเลื่อน */
 @media (max-width:900px){
@@ -356,9 +370,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
 /* ===== อนิเมชัน (ปิดเองทั้งหมดเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว") ===== */
 @media (prefers-reduced-motion:no-preference){
-  @keyframes fx-rise{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
-  @keyframes fx-fade{from{opacity:0;filter:blur(10px)}}
-  .fx-in{animation:fx-rise 1.15s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--fx-i,0) * 90ms)}
+  /* การ์ด / แถว เข้าหน้า: ลอยขึ้น + จางเข้า ทีละใบ (ใช้แค่ opacity + transform ให้ลื่นบนมือถือ) */
+  @keyframes fx-rise{from{opacity:0;transform:translate3d(0,14px,0)}}
+  @keyframes fx-fade{from{opacity:0}}
+  .fx-in{animation:fx-rise .8s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--fx-i,0) * 55ms)}
   .fx-in.fx-still{animation-name:fx-fade}
   /* แถบกราฟ: โตจากล่าง ไล่ทีละแท่ง */
   @keyframes fx-grow{from{transform:scaleY(0)}}
@@ -370,19 +385,19 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .navpill.ready{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1),opacity .3s}
   .tab{transition:color .6s ease,background-color .3s ease}
   /* ปุ่ม / ชิป ของหน้าหลัก (ปุ่มในหน้าต่างกรอกข้อมูลไม่ใส่ เพราะกดถี่) */
-  .wrap .btn,.wrap .chip,.topbar .btn{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
+  .wrap .btn,.wrap .chip,.topbar .btn{transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .35s ease,border-color .35s ease,color .35s ease}
   .wrap .btn:not(:disabled):active,.wrap .chip:active,.topbar .btn:active,.tab:active{transform:scale(.97)}
   @media (hover:hover){
     .wrap .btn:not(:disabled):hover,.wrap .chip:hover,.topbar .btn:hover{box-shadow:0 4px 14px rgba(0,0,0,.28)}
   }
   @media (hover:hover) and (pointer:fine){
-    .stat,.ytop > .card{transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s ease,border-color .3s ease}
+    .stat,.ytop > .card{transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .3s ease}
     .stat:hover,.ytop > .card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.32)}
-    .pcard[data-name]{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+    .pcard[data-name]{transition:transform .35s cubic-bezier(.16,1,.3,1)}
     .pcard[data-name]:hover{transform:scale(1.03);box-shadow:var(--pop);position:relative;z-index:2;background:var(--card)}
     .bar{transition:background-color .25s ease}
   }
-  @keyframes fx-toast{from{opacity:0;transform:translateX(-50%) translateY(24px);filter:blur(8px)}}
+  @keyframes fx-toast{from{opacity:0;transform:translateX(-50%) translateY(24px)}}
   .toast{animation:fx-toast .75s cubic-bezier(.16,1,.3,1) backwards}
   @keyframes fx-ov{from{opacity:0}}
   @keyframes fx-modal{from{opacity:0;transform:translateY(14px) scale(.98)}}
@@ -393,6 +408,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   @keyframes fx-pop{from{transform:scale(.5)}}
   .fx-pop{display:inline-block;animation:fx-pop .6s cubic-bezier(.34,1.56,.64,1)}
   .fx-theme,.fx-theme *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
+  /* แถบไฮไลต์ของชิป / แท็บ ไหลจากตัวเดิมไปตัวใหม่ · สีตัวอักษรเปลี่ยนตาม */
+  .gpill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+  .glide > .chip,.glide > .tab{transition:color .6s ease,background-color .35s ease,border-color .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  /* ของที่ถูกดัน (ส่วนด้านบนเปลี่ยนขนาด) ไหลไปที่ใหม่ */
+  .fx-shift{transition:transform .9s cubic-bezier(.16,1,.3,1)!important}
 }
 </style>
 </head>
@@ -548,7 +568,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-04.6'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_VERSION = '2026-12-04.7'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -639,7 +659,7 @@ function logout(){ setKey(''); location.reload(); }
    fxArm(view) ตอนผู้ใช้กด → fxPlay(view) ตอนวาดหน้านั้นเสร็จ (มีข้อมูลแล้ว ไม่ใช่ "กำลังโหลด") ภายใน 15 วิ
    บันทึกข้อมูล / ซิงก์ / วาดซ้ำ ไม่ได้ arm จึงไม่เล่น · เครื่องที่ตั้ง "ลดการเคลื่อนไหว" ข้ามทั้งหมด (fxOn) */
 const FX = { armed: {}, busy: {}, live: {}, timers: {}, counts: new WeakMap(), pops: new WeakMap(), chipN: null, booted: false, themeT: 0 };
-const FX_ARM_MS = 15000, FX_CLEAN_MS = 3200, FX_MAX = 48, FX_STEPS = 12, FX_COUNT_MS = 1600, FX_COUNT_DELAY = 250;
+const FX_ARM_MS = 15000, FX_CLEAN_MS = 3200, FX_MAX = 48, FX_STEPS = 12, FX_COUNT_MS = 1100, FX_COUNT_DELAY = 250;
 const FX_VIEWS = { // boxes = การ์ดหัวหน้า (เล่นเฉพาะตอนเข้าแท็บ / ข้อมูลมาครั้งแรก) · data = กล่องที่เปลี่ยนตามข้อมูล · items = รายการ · nums = ตัวเลขสรุปที่วิ่ง
   day:    { root: '#viewDay',    boxes: '#viewDay > .card',    data: '#viewDay .stat, #tfoot tr',        items: '#tbody tr, #cards .pcard', nums: '#viewDay .stat .v' },
   person: { root: '#viewPerson', boxes: '#viewPerson > .card', data: '#pStats .stat, #pTable tfoot tr',  items: '#pTable tbody tr',         nums: '#pStats .stat .v' },
@@ -737,6 +757,66 @@ function fxPop(el){
 }
 /** ใส่ข้อความใหม่ให้ป้ายตัวเลข แล้วเด้งเฉพาะเมื่อเปลี่ยนจากค่าที่แสดงอยู่ */
 function fxBadge(el, text){ const old = el.textContent; el.textContent = text; if(old && old !== text) fxPop(el); }
+
+/* ---------- แถบไฮไลต์ไหลของชุดตัวเลือก (ชิปวันที่, ปุ่มลัดช่วงวันที่, ตัวเลือกพัก/ธนาคาร/กลุ่มในหน้าต่าง) ----------
+   ตัวที่เลือก = .on · แถบ .gpill อยู่ในกล่องเดียวกัน ไหลจากตัวเดิมไปตัวใหม่ 0.9 วิ
+   กล่องที่ถูกวาดใหม่ทั้งชุด (innerHTML) แถบหายไปด้วย → สร้างใหม่ที่ตำแหน่งเดิมที่จำไว้ แล้วค่อยไหลไป
+   กล่องที่สลับ .on ในที่ (หน้าต่าง) → แถบเดิมไหลต่อ · ทั้งหมดจับจาก MutationObserver ไม่ต้องแก้โค้ดที่วาดหน้า */
+const GLIDE_Q = '#chips, #pQuick, #yQuick, .modal .qchips, .modal .stabs';
+const GLIDE_AT = new WeakMap(); // กล่อง → ตำแหน่งล่าสุดของแถบ
+function glideBox(box, animate){
+  const items = [...box.children].filter(c => c.matches('.chip, .tab'));
+  if(!items.length) return; // แถวปุ่มธรรมดา (ไม่ใช่ตัวเลือก)
+  if(!box.classList.contains('glide')) box.classList.add('glide');
+  let pill = box.querySelector(':scope > .gpill');
+  const fresh = !pill;
+  if(fresh){ pill = document.createElement('span'); pill.className = 'gpill'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill); }
+  const on = items.find(b => b.classList.contains('on'));
+  if(!box.getClientRects().length) return; // กล่องซ่อนอยู่ (แท็บอื่น) — วัดตอนแสดง
+  if(!on){ pill.style.opacity = '0'; GLIDE_AT.delete(box); return; }
+  const to = {x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight};
+  const from = GLIDE_AT.get(box);
+  const set = r => { pill.style.width = r.w + 'px'; pill.style.height = r.h + 'px'; pill.style.transform = 'translate3d(' + r.x + 'px,' + r.y + 'px,0)'; };
+  const moved = from && (from.x !== to.x || from.y !== to.y || from.w !== to.w || from.h !== to.h);
+  if(animate && moved && fxOn()){
+    if(fresh || pill.style.opacity === '0'){ pill.classList.remove('go'); set(from); pill.style.opacity = '1'; void pill.offsetWidth; } // เริ่มที่ตัวเดิม…
+    pill.classList.add('go'); set(to);                                                                                               // …แล้วไหลไปตัวใหม่
+  } else if(!from && animate && fxOn() && pill.style.opacity !== '1'){ // ยังไม่มีตัวที่เลือกมาก่อน → จางเข้าที่ตัวใหม่
+    pill.classList.remove('go'); set(to); void pill.offsetWidth; pill.classList.add('go'); pill.style.opacity = '1';
+  } else if(!from || moved || fresh){
+    pill.classList.remove('go'); set(to); pill.style.opacity = '1';
+  }
+  GLIDE_AT.set(box, to);
+}
+/** วัดใหม่ทุกกล่องที่แสดงอยู่ (เปลี่ยนแท็บ / หมุนจอ / ฟอนต์โหลดเสร็จ) — ไม่ไหล */
+function glideAll(){ document.querySelectorAll(GLIDE_Q).forEach(b => glideBox(b, false)); }
+new MutationObserver(list => {
+  const boxes = new Set();
+  for(const m of list){
+    const t = m.target;
+    if(m.type === 'attributes'){ const b = t.parentElement; if(b && t.classList && !t.classList.contains('gpill') && b.matches(GLIDE_Q)) boxes.add(b); continue; }
+    if(t.matches && t.matches(GLIDE_Q)) boxes.add(t);
+    m.addedNodes.forEach(n => { if(n.nodeType !== 1) return; if(n.matches(GLIDE_Q)) boxes.add(n); n.querySelectorAll(GLIDE_Q).forEach(b => boxes.add(b)); });
+  }
+  boxes.forEach(b => { if(b.isConnected) glideBox(b, true); });
+}).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']});
+window.addEventListener('resize', () => glideAll());
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => glideAll());
+
+/** FLIP: จดตำแหน่งของ els ไว้ก่อนส่วนด้านบนเปลี่ยนขนาด → เรียกฟังก์ชันที่ได้หลังวาดเสร็จ ของที่ถูกดันจะไหลไปที่ใหม่แทนการกระโดด */
+function fxMark(els){
+  const at = els.filter(Boolean).map(el => [el, el.getBoundingClientRect().top]);
+  return () => {
+    if(!fxOn()) return;
+    at.forEach(([el, y]) => {
+      if(!el.getClientRects().length || el.classList.contains('fx-in')) return; // กำลังลอยเข้าอยู่แล้ว
+      const d = y - el.getBoundingClientRect().top; if(Math.abs(d) < 1) return;
+      el.classList.remove('fx-shift'); el.style.transform = 'translate3d(0,' + d + 'px,0)'; void el.offsetWidth;
+      el.classList.add('fx-shift'); el.style.transform = '';
+      clearTimeout(el._fxShift); el._fxShift = setTimeout(() => el.classList.remove('fx-shift'), 950);
+    });
+  };
+}
 /* เครื่องสลับโหมดมืด/สว่าง → ใส่ .fx-theme ชั่วครู่ ให้สีค่อยๆ เปลี่ยน */
 try{
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1179,6 +1259,7 @@ function showView(v){
   $('#viewPay').hidden = v !== 'pay';
   if(v === 'person'){ initPerson(); renderPerson(); }
   if(v === 'pay') renderPay();
+  glideAll();
   // หน้ารายวันไม่ได้วาดใหม่ตอนสลับแท็บ → เล่นกับของที่แสดงอยู่ (ถ้ากำลังโหลดวันใหม่ ปล่อยให้ render() เล่นเอง)
   if(v === 'day') Promise.resolve().then(() => { if(!FX.busy.day) fxPlay('day'); });
 }
@@ -1280,17 +1361,20 @@ async function renderPerson(){
   initPerson();
   fxArm('person'); // ทุกครั้งที่หน้านี้วาดใหม่ มาจากผู้ใช้เปลี่ยนพนักงาน / ช่วงวันที่ / เข้าแท็บ / กด ⟳
   const seq = ++P_SEQ;
+  const below = fxMark([$('#viewPerson > .toolbar'), $('#viewPerson > .card')]), ps = $('#pStats');
+  if(ps.offsetHeight) ps.style.minHeight = ps.offsetHeight + 'px'; // ระหว่างโหลด กล่องสรุปคงความสูงเดิม ของด้านล่างไม่กระโดด
+  const settle = () => { ps.style.minHeight = ''; below(); };
   $('#pTable').innerHTML = ''; $('#pStats').innerHTML = '';
-  if(!from || !to || from > to){ $('#pEmpty').hidden = false; $('#pEmpty').textContent = 'เลือกช่วงวันที่ให้ถูกต้อง'; return; }
+  if(!from || !to || from > to){ $('#pEmpty').hidden = false; $('#pEmpty').textContent = 'เลือกช่วงวันที่ให้ถูกต้อง'; settle(); return; }
   $('#pEmpty').hidden = false; $('#pEmpty').textContent = 'กำลังโหลด…';
   let days;
-  try{ days = await loadRange(from, to); }catch(e){ fail(e); return; }
+  try{ days = await loadRange(from, to); }catch(e){ settle(); fail(e); return; }
   if(seq !== P_SEQ) return; // ผู้ใช้เปลี่ยนตัวเลือกระหว่างโหลด
   const items = [];
   days.forEach(d => computed(d).forEach(x => { if(!name || x.r.name === name) items.push(Object.assign({date: d}, x)); }));
   $('#pXls').disabled = !items.length;
   $('#pHint').textContent = thDay(from, true) + ' – ' + thDay(to, true);
-  if(!items.length){ $('#pEmpty').textContent = name ? `${name} ไม่มีข้อมูลลงเวลาในช่วงนี้` : 'ไม่มีข้อมูลลงเวลาในช่วงนี้'; fxPlay('person'); return; }
+  if(!items.length){ $('#pEmpty').textContent = name ? `${name} ไม่มีข้อมูลลงเวลาในช่วงนี้` : 'ไม่มีข้อมูลลงเวลาในช่วงนี้'; settle(); fxPlay('person'); return; }
   $('#pEmpty').hidden = true;
   const T = sumUp(items);
   const stat = (k, v, s, cls) => `<div class="card stat ${cls || ''}"><div class="k">${k}<\/div><div class="v">${v}<\/div>${s ? `<div class="s">${s}<\/div>` : ''}<\/div>`;
@@ -1330,6 +1414,7 @@ async function renderPerson(){
       <tfoot><tr><td><\/td><td class="l">รวม ${names.length} คน<\/td><td>${T.days}<\/td><td>${T.lateDays || ''}<\/td><td>${hrs(T.normal)}<\/td><td>${hrs(T.ot)}<\/td>
         <td>${baht(T.normalPay)}<\/td><td>${baht(T.otPay)}<\/td><td>${T.deduct ? '-' + baht(T.deduct) : '–'}<\/td><td class="net">${baht(T.net)}<\/td><\/tr><\/tfoot>`;
   }
+  settle();
   fxPlay('person');
 }
 
