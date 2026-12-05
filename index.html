@@ -149,6 +149,24 @@ tfoot td{font-weight:600;border-bottom:0}
 .login .err{color:var(--warn);font-size:13px;min-height:1.2em}
 .side-foot a{color:var(--ink2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
+/* ----- แจ้งเตือนเวอร์ชันใหม่ ----- */
+.upd{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  max-width:calc(100% - 24px);padding:9px 10px 9px 16px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card2) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--pop);font-size:13px}
+.upd b{font-weight:600}
+.upd small{color:var(--muted);font-size:12px}
+.upd .btn{border-radius:999px;padding:6px 14px}
+.upd .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px}
+@media (max-width:900px){
+  .upd{left:12px;right:12px;transform:none;border-radius:16px;flex-wrap:nowrap;justify-content:space-between;padding:10px 8px 10px 14px}
+  .upd > span{flex:1;min-width:0}
+  .upd small{display:block}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))} /* อยู่เหนือเมนูล่าง */
+}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes fx-upd{from{opacity:0;transform:translateX(-50%) translateY(-12px)}} .upd{animation:fx-upd .8s cubic-bezier(.22,1,.36,1)}
+  @keyframes fx-upd-m{from{opacity:0;transform:translateY(-12px)}} @media (max-width:900px){ .upd{animation-name:fx-upd-m} }
+}
+
 /* ----- หน้าต่าง / toast ----- */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:var(--pop)}
@@ -290,11 +308,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .ygroup h2 .ysort{align-self:center;padding:5px 13px;font-size:12.5px;border-radius:999px;margin-left:4px}
 .ygroup h2 .ysort.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ysorthint{padding:0 16px 10px}
-.ytbl.sorting col.c-no{width:112px}
-.ytbl .mv{display:inline-flex;align-items:center;gap:4px}
-.ytbl .mv b{min-width:22px;text-align:center;font-weight:500;color:var(--ink2)}
-.ytbl .mv button{width:32px;height:32px;padding:0;border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:9px;cursor:pointer;font-size:11px;line-height:1}
-.ytbl .mv button:disabled{opacity:.25;cursor:default}
+.ytbl.sorting col.c-no{width:84px}
+.ytbl.sorting td[data-drag]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ytbl .grip{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line2);background:var(--card2);border-radius:9px;color:var(--ink2)}
+.ytbl .grip i{font-style:normal;font-size:15px;line-height:1;color:var(--muted)}
+.ytbl .grip b{font-weight:500;min-width:16px;text-align:center}
+.ytbl.dragmode,.ytbl.dragmode td[data-drag]{cursor:grabbing}
+.ytbl.dragmode tr.yround td{opacity:.35}
+.ytbl tbody tr.dragging td{background:var(--card2);z-index:6;box-shadow:0 1px 0 var(--line2),0 -1px 0 var(--line2)}
+.ytbl tbody tr.dragging td:first-child{box-shadow:0 1px 0 var(--line2),0 -1px 0 var(--line2),inset 3px 0 0 var(--ink2)}
 .ytbl tbody tr.moved td,.ytbl tbody tr.moved td.stick,.ytbl tbody tr.moved td.no,.ytbl tbody tr.moved td.tot{background:color-mix(in srgb,var(--card) 82%,var(--ink))}
 .ytbl tbody tr.yround td,.ytbl tbody tr.yround:hover td.stick{background:var(--card2);font-weight:600;border-bottom:1px solid var(--line2);border-top:1px solid var(--line2)}
 .ytbl tr.yround small{font-weight:400;color:var(--muted);margin-left:8px}
@@ -375,12 +397,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .ytbl tbody tr.yround td.no{background:var(--card2)}
   .ytbl tr.yround small{display:block;margin:0}
   .ygroup h2 .amt{font-size:20px}
-  .ytbl.sorting col.c-no{width:102px}
-  .ytbl.sorting th.stick,.ytbl.sorting td.stick{left:102px}
+  .ytbl.sorting col.c-no{width:70px}
+  .ytbl.sorting th.stick,.ytbl.sorting td.stick{left:70px}
   .ytbl.sorting th.no,.ytbl.sorting td.no{padding-left:4px;padding-right:4px}
-  .ytbl .mv{gap:2px}
-  .ytbl .mv b{min-width:18px}
-  .ytbl .mv button{width:34px;height:38px}
+  .ytbl .grip{gap:6px;padding:9px 8px}
 }
 @media (max-width:640px){ .shead{display:none} .srow{grid-template-columns:24px 96px minmax(0,1fr)} .srow .nm{grid-column:2 / 4} .srow .bn{grid-column:2} .srow .bk{grid-column:3} .srow .acts{grid-column:2 / 4;grid-row:3;justify-content:flex-end} .srow > :first-child{grid-row:1 / 4;align-self:start;padding-top:12px} }
 
@@ -584,7 +604,11 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-05.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_VERSION = '2026-12-05.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-05T15:44:26+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+/** "5 ธ.ค. 69 16:42" */
+const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
+const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -855,8 +879,8 @@ async function boot(){
     clearInterval(slow);
     S.settings = b.settings; S.dates = b.dates; S.today = b.today; S.version = b.version; S.names = b.names || []; S.cache = {};
     S.staff = b.staff || {regular: [], extra: []}; S.staffApi = !!b.staff; // เซิร์ฟเวอร์เก่า (ก่อน 11-10.1) ไม่มีรายชื่อกลุ่ม
-    $('#footVer').textContent = 'v' + S.version + ' · หน้าเว็บ ' + PAGE_VERSION;
-    $('#sub').textContent = 'อ่านจากชีต "บันทึกเวลา" · ' + S.dates.length + ' วันที่มีข้อมูล · v' + S.version + ' · หน้าเว็บ ' + PAGE_VERSION;
+    $('#footVer').textContent = 'v' + S.version + ' · ' + verText();
+    $('#sub').textContent = 'อ่านจากชีต "บันทึกเวลา" · ' + S.dates.length + ' วันที่มีข้อมูล · v' + S.version + ' · ' + verText();
     renderRules();
     fxArm('day', !FX.booted); FX.booted = true; // ข้อมูลมาครั้งแรก = เล่นทั้งหน้า · กด ⟳ = เล่นเฉพาะส่วนข้อมูล
     const want = S.date || (S.dates.some(d => d.date === S.today) ? S.today : (S.dates.length ? S.dates[S.dates.length-1].date : S.today));
@@ -1570,8 +1594,8 @@ function payTable(g, label, all, dates){
   const payable = rows.filter(x => x.total > 0).length;
   const sorting = !none && Y.sorting[g];
   const body = rows.map((x, i) => `<tr data-row="${h(x.p.name)}">
-    <td class="no muted">${sorting ? `<span class="mv"><button type="button" data-sortmv="${g}|-1" data-n="${h(x.p.name)}" title="เลื่อนขึ้น" ${i ? '' : 'disabled'}>▲<\/button><b>${i + 1}<\/b><button type="button" data-sortmv="${g}|1" data-n="${h(x.p.name)}" title="เลื่อนลง" ${i < rows.length - 1 ? '' : 'disabled'}>▼<\/button><\/span>` : i + 1}<\/td>
-    <td class="nm stick">${h(x.p.name)}${x.notes.length ? ` <span class="tag bad" title="${h(x.notes.join('\n'))}">ข้อมูลไม่ครบ ${x.notes.length} วัน<\/span>` : ''}<\/td>
+    <td class="no muted"${sorting ? ` data-drag="${g}"` : ''}>${sorting ? `<span class="grip" title="กดค้างแล้วลากเพื่อย้ายลำดับ"><i aria-hidden="true">⠿<\/i><b>${i + 1}<\/b><\/span>` : i + 1}<\/td>
+    <td class="nm stick"${sorting ? ` data-drag="${g}"` : ''}>${h(x.p.name)}${x.notes.length ? ` <span class="tag bad" title="${h(x.notes.join('\n'))}">ข้อมูลไม่ครบ ${x.notes.length} วัน<\/span>` : ''}<\/td>
     ${none ? `<td class="bank" colspan="2" style="cursor:default"><button class="btn" data-mv="regular" data-n="${h(x.p.name)}">→ ประจำ<\/button> <button class="btn" data-mv="extra" data-n="${h(x.p.name)}">→ เสริม<\/button><\/td>`
       : x.p.bank ? (([bn, no], bad) => `<td class="bank${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${bad ? '⚠ ' : ''}${h(bn)}<\/td><td class="bank acct${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${h(no)}<\/td>`)(splitBank(x.p.bank), bankIssue(x.p.bank))
       : `<td class="bank none" colspan="2" data-bank="${h(x.p.name)}">+ เพิ่มบัญชี<\/td>`}
@@ -1583,7 +1607,7 @@ function payTable(g, label, all, dates){
   <\/tr>${endOf[i + 1] ? payRoundRow(endOf[i + 1], dates.length) : ''}`).join('');
   return `<div class="card ygroup${none ? ' ywarn' : ''}">
     <h2>${h(label)} <small>${all.length} คน · มีการลงเวลาทำงานในช่วงนี้ ${worked} คน${rows.length < all.length ? ` · แสดง ${rows.length} คน` : ''}<\/small>${none || rows.length < 2 ? '' : `<button type="button" class="btn ysort${sorting ? ' on' : ''}" data-sort="${g}">${sorting ? '✓ เสร็จ' : '↕ จัดลำดับ'}<\/button>`}<span class="amt">${baht(grand)} บาท<\/span><\/h2>
-    ${sorting ? '<div class="hint ysorthint">กด ▲ ▼ เพื่อเรียงให้ตรงกับลำดับในแอปธนาคาร ระบบจำลำดับไว้ให้ทุกครั้งที่เปิดสรุป (Excel และปุ่มคัดลอกใช้ลำดับนี้ด้วย)<\/div>' : ''}
+    ${sorting ? '<div class="hint ysorthint">กดค้างที่ลำดับหรือชื่อ แล้วลากขึ้น-ลงเพื่อเรียงให้ตรงกับลำดับในแอปธนาคาร ระบบจำลำดับไว้ให้ทุกครั้งที่เปิดสรุป (Excel และปุ่มคัดลอกใช้ลำดับนี้ด้วย)<\/div>' : ''}
     ${none ? '<div class="hint" style="padding:0 14px 8px">มีค่าแรงในช่วงนี้แต่ยังไม่อยู่ในรายวันประจำหรือรายวันเสริม — กดเลือกกลุ่ม ไม่งั้นจะไม่อยู่ในไฟล์ Excel<\/div>' : ''}
     ${!none && !rounds.length && payable ? `<div class="yrounds"><span class="hint">โอนครั้งเดียว ${payable} คน<\/span><button type="button" class="btn" data-copy="${g}|0" title="คัดลอก ลำดับ / ชื่อ / ธนาคาร / เลขบัญชี / ยอด">คัดลอกรายการโอน<\/button><\/div>` : ''}
     ${rounds.length ? `<div class="yrounds"><span class="hint">โอนกลุ่มได้ครั้งละ ${PAY_ROUND} คน · แบ่ง ${rounds.length} รอบ:<\/span>${rounds.map(r => `<span class="yr"><b>รอบที่ ${r.n}<\/b> ${payRoundInfo(r)}<b class="amt">${baht(r.sum)}<\/b><button type="button" class="btn" data-copy="${g}|${r.n}" title="คัดลอกรายการโอนของรอบนี้">คัดลอก<\/button><\/span>`).join('')}<span class="hint">รวมทุกรอบ ${baht(roundSum)} บาท ${Math.abs(roundSum - grand) < 0.005 ? '✓ ตรงกับยอดรวม' : '⚠ ไม่เท่ายอดรวมของตาราง (มีคนยอดติดลบ)'}<\/span><\/div>` : ''}
@@ -1670,22 +1694,86 @@ function paintPay(){
 
 /* ---------- จัดลำดับรายชื่อในหน้าสรุปจ่ายเงิน: ลำดับเก็บในรายชื่อกลุ่ม (STAFF_LIST บนเซิร์ฟเวอร์) จึงจำไว้ทุกเครื่อง ---------- */
 let SORT_T = 0, SORT_SAVING = null;
-/** เลื่อนชื่อขึ้น/ลง 1 ตำแหน่ง เทียบกับแถวที่แสดงอยู่ (ข้ามคนที่ถูกซ่อนด้วยตัวกรอง) — ยอดเงินผูกกับชื่อ ไม่ใช่กับลำดับ */
-function moveRow(g, name, dir){
-  const vis = payVisible(payData(Y.days)[g]).map(x => x.p.name);
-  const i = vis.indexOf(name), j = i + dir;
-  if(i < 0 || j < 0 || j >= vis.length) return;
-  const list = S.staff[g], from = list.findIndex(p => p.name === name);
-  if(from < 0) return;
-  const p = list.splice(from, 1)[0];
-  let to = list.findIndex(q => q.name === vis[j]);
-  if(dir > 0) to++;
-  list.splice(to, 0, p);
-  const old = rowTops(g);
-  fxDisarm('pay'); paintPay();
-  glideRows(g, old, name);
-  queueOrderSave();
+/** ย้ายชื่อในรายชื่อกลุ่ม g จากลำดับ from ไปลำดับ to (นับเฉพาะแถวที่แสดงอยู่ — ข้ามคนที่ถูกซ่อนด้วยตัวกรอง) · ยอดเงินผูกกับชื่อ ไม่ใช่กับลำดับ */
+function reorderStaff(g, vis, from, to){
+  if(from === to) return false;
+  const name = vis[from], list = S.staff[g], at = list.findIndex(p => p.name === name);
+  if(at < 0) return false;
+  const p = list.splice(at, 1)[0];
+  let k = list.findIndex(q => q.name === vis[to]);
+  if(to > from) k++;
+  list.splice(k, 0, p);
+  return true;
 }
+
+/* ---------- ลากเพื่อย้ายลำดับ (เมาส์และนิ้ว · Pointer Events) ---------- */
+let DRAG = null;
+const scrollBox = () => getComputedStyle($('.main')).overflowY === 'auto' ? $('.main') : document.scrollingElement;
+function cellsY(tr, y, ms){
+  tr.querySelectorAll('td').forEach(td => { td.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.16,1,.3,1)' : 'none'; td.style.transform = y ? 'translateY(' + y + 'px)' : ''; });
+}
+function dragStart(e){
+  const cell = e.target.closest('[data-drag]');
+  if(!cell || DRAG || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const tr = cell.closest('tr[data-row]'); if(!tr) return;
+  const rows = [...tr.parentNode.querySelectorAll('tr[data-row]')], sc = scrollBox();
+  DRAG = {g: cell.dataset.drag, tr, rows, sc, cell, pid: e.pointerId, y0: e.clientY, s0: sc.scrollTop, last: e.clientY, on: false,
+    tops: rows.map(r => r.getBoundingClientRect().top), hs: rows.map(r => r.getBoundingClientRect().height), from: rows.indexOf(tr), to: rows.indexOf(tr), raf: 0};
+  try{ cell.setPointerCapture(e.pointerId); }catch(x){}
+}
+function dragMove(e){
+  if(!DRAG || e.pointerId !== DRAG.pid) return;
+  DRAG.last = e.clientY;
+  const dy = e.clientY - DRAG.y0 + (DRAG.sc.scrollTop - DRAG.s0);
+  if(!DRAG.on){
+    if(Math.abs(dy) < 6) return;
+    DRAG.on = true;
+    DRAG.tr.classList.add('dragging'); DRAG.tr.closest('table').classList.add('dragmode');
+    DRAG.tr.querySelectorAll('td').forEach(td => { if(getComputedStyle(td).position === 'static') td.style.position = 'relative'; });
+    autoScroll();
+  }
+  e.preventDefault();
+  const {rows, tops, hs, from} = DRAG, h = hs[from], mid = tops[from] + dy + h / 2;
+  let to = from;
+  rows.forEach((r, i) => { if(i < from && mid <= tops[i] + hs[i] / 2) to = Math.min(to, i); if(i > from && mid >= tops[i] + hs[i] / 2) to = Math.max(to, i); }); // เลยครึ่งแถวไหน = แทนที่แถวนั้น
+  DRAG.to = to;
+  cellsY(DRAG.tr, dy, 0);
+  rows.forEach((r, i) => { if(i === from) return;
+    const y = (from < i && i <= to) ? -h : (to <= i && i < from) ? h : 0;
+    if(r._y !== y){ r._y = y; cellsY(r, y, fxOn() ? 320 : 0); } });
+}
+/** ลากเข้าใกล้ขอบบน/ล่างของพื้นที่เลื่อน → เลื่อนหน้าตาม */
+function autoScroll(){
+  if(!DRAG || !DRAG.on) return;
+  const sc = DRAG.sc, main = sc !== document.scrollingElement;
+  const top = main ? $('.topbar').getBoundingClientRect().bottom : 0;
+  const side = $('.side'), bottom = main && getComputedStyle(side).position === 'fixed' ? side.getBoundingClientRect().top : window.innerHeight;
+  const y = DRAG.last, zone = 70;
+  const v = y < top + zone ? -Math.ceil((top + zone - y) / 6) : y > bottom - zone ? Math.ceil((y - (bottom - zone)) / 6) : 0;
+  if(v){ const before = sc.scrollTop; sc.scrollTop += v; if(sc.scrollTop !== before) dragMove({pointerId: DRAG.pid, clientY: y, preventDefault(){}}); }
+  DRAG.raf = requestAnimationFrame(autoScroll);
+}
+function dragEnd(e, cancel){
+  if(!DRAG || (e && e.pointerId !== DRAG.pid)) return;
+  const d = DRAG; DRAG = null; cancelAnimationFrame(d.raf);
+  try{ d.cell.releasePointerCapture(d.pid); }catch(x){}
+  if(!d.on) return;
+  const table = d.tr.closest('table');
+  if(cancel || d.to === d.from){ d.rows.forEach(r => { r._y = 0; cellsY(r, 0, fxOn() ? 420 : 0); }); d.tr.classList.remove('dragging'); table.classList.remove('dragmode'); return; }
+  const old = {}; d.rows.forEach(r => old[r.dataset.row] = r.getBoundingClientRect().top); // ตำแหน่งที่เห็นอยู่ตอนปล่อย → ไหลต่อจากตรงนี้
+  if(reorderStaff(d.g, d.rows.map(r => r.dataset.row), d.from, d.to)){
+    fxDisarm('pay'); paintPay();
+    glideRows(d.g, old, d.tr.dataset.row);
+    queueOrderSave();
+  }
+}
+$('#yBody').addEventListener('pointerdown', dragStart);
+document.addEventListener('pointermove', dragMove, {passive: false});
+document.addEventListener('pointerup', e => dragEnd(e));
+document.addEventListener('pointercancel', e => dragEnd(e, true));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && DRAG) dragEnd(null, true); });
+$('#yBody').addEventListener('contextmenu', e => { if(e.target.closest('.sorting [data-drag]')) e.preventDefault(); }); // กดค้างบนมือถือไม่ให้เมนูเด้ง
+
 function rowTops(g){
   const out = {}, card = document.querySelector('#yBody [data-sort="' + g + '"]');
   const box = card && card.closest('.ygroup');
@@ -1905,7 +1993,6 @@ $('#yQuick').onclick = e => { const b = e.target.closest('[data-f]'); if(!b) ret
 $('#yXls').onclick = exportPay;
 $('#yStaff').onclick = openStaff;
 $('#yBody').addEventListener('click', async e => {
-  const sm = e.target.closest('[data-sortmv]'); if(sm){ const [g, d] = sm.dataset.sortmv.split('|'); moveRow(g, sm.dataset.n, +d); return; }
   const so = e.target.closest('[data-sort]'); if(so){ const g = so.dataset.sort; Y.sorting[g] = !Y.sorting[g]; if(!Y.sorting[g] && SORT_T) queueOrderSave(true); fxDisarm('pay'); paintPay(); return; }
   const cp = e.target.closest('[data-copy]'); if(cp){ const [g, n] = cp.dataset.copy.split('|'), t = transferText(g, +n);
     copyText(t.text, `คัดลอก${+n ? 'รอบที่ ' + n : 'รายการโอน'} ${t.count} คน · ${baht(t.sum)} บาท แล้ว`); return; }
@@ -2036,6 +2123,35 @@ const DEMO_API = (() => {
    iPhone ไม่สนคำสั่งห้ามซูมใน meta viewport จึงต้องกันท่าบีบนิ้วด้วยสคริปต์ (เลื่อนหน้า/เลื่อนตารางยังทำได้ปกติ) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
 document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive: false});
+
+/* ---------- แจ้งเตือนเมื่อมีเวอร์ชันใหม่ (เฉพาะเปิดจาก GitHub Pages) ----------
+   ทุก 5 นาที และทุกครั้งที่กลับมาเปิดแอป อ่านเลขเวอร์ชันจากไฟล์บนเว็บ (ไม่ใช้แคช) ถ้าใหม่กว่า แสดงแถบให้กดอัปเดต — ไม่โหลดใหม่เอง (กันข้อมูลที่กำลังกรอกหาย) */
+let UPD_SEEN = '';
+/** เทียบเลขเวอร์ชัน "2026-12-05.10" กับ "2026-12-05.9" (วันที่ก่อน แล้วค่อยเลขท้ายแบบตัวเลข) */
+function verCmp(a, b){ const p = x => { const m = String(x).match(/^(\d{4}-\d{2}-\d{2})\.(\d+)$/); return m ? [m[1], +m[2]] : [String(x), 0]; };
+  const [da, na] = p(a), [db, nb] = p(b); return da < db ? -1 : da > db ? 1 : na - nb; }
+async function checkUpdate(){
+  if(MODE !== 'remote' || document.hidden) return;
+  try{
+    const res = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'});
+    const t = await res.text();
+    const v = (t.match(/PAGE_VERSION = '([^']+)'/) || [])[1], b = (t.match(/PAGE_BUILT = '([^']+)'/) || [])[1];
+    if(!v || verCmp(v, PAGE_VERSION) <= 0 || v === UPD_SEEN) return;
+    showUpdate(v, b);
+  }catch(e){ /* ออฟไลน์ / เน็ตหลุด: ลองใหม่รอบหน้า */ }
+}
+function showUpdate(v, built){
+  let el = $('.upd');
+  if(!el){ el = document.createElement('div'); el.className = 'upd'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.innerHTML = `<span><b>มีเวอร์ชันใหม่<\/b> ${h(v)}${built ? ` <small>อัปเดต ${h(builtText(built))}<\/small>` : ''}<\/span><button type="button" class="btn primary" id="updGo">อัปเดตเลย<\/button><button type="button" class="x" id="updX" title="ภายหลัง" aria-label="ปิด">✕<\/button>`;
+  $('#updGo').onclick = () => location.reload();
+  $('#updX').onclick = () => { UPD_SEEN = v; el.remove(); };
+}
+if(MODE === 'remote'){
+  setInterval(checkUpdate, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) checkUpdate(); });
+  setTimeout(checkUpdate, 20000);
+}
 
 /* ---------- โหมดมืด / สว่าง + นาฬิกา ---------- */
 $('#btnTheme').onclick = () => {
