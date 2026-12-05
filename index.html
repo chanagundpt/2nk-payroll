@@ -65,6 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab.on:hover{background:none}
 .tab .cnt{margin-left:auto;font-size:11px;min-width:20px;text-align:center;border-radius:999px;padding:0 6px;background:var(--chip);color:var(--muted)}
 .tab.on .cnt{background:rgba(0,0,0,.12);color:inherit}
+.tab .cnt#navAppr{background:var(--warn);color:#fff} /* มีรายการรออนุมัติ */
 .navpill{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--pill);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0}
 .side .sp{flex:1}
 .side-foot{border-top:1px solid var(--line);margin-top:8px;padding:12px 8px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
@@ -166,6 +167,26 @@ tfoot td{font-weight:600;border-bottom:0}
   @keyframes fx-upd{from{opacity:0;transform:translateX(-50%) translateY(-12px)}} .upd{animation:fx-upd .8s cubic-bezier(.22,1,.36,1)}
   @keyframes fx-upd-m{from{opacity:0;transform:translateY(-12px)}} @media (max-width:900px){ .upd{animation-name:fx-upd-m} }
 }
+
+/* ----- หน้าอนุมัติ ----- */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:18px}
+.asec{display:flex;align-items:baseline;gap:8px;margin:4px 0 10px}
+.asec h3{margin:0;font-size:15px;font-weight:600}
+.asec small{color:var(--muted);font-size:12.5px}
+.apcard{padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.apcard .who{font-weight:600;font-size:15px}
+.apcard .big{font-size:22px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.apcard .meta{font-size:12.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.apcard .meta b{color:var(--ink2);font-weight:500}
+.apcard .acts{display:flex;gap:8px;margin-top:2px}
+.apcard .acts .btn{flex:1;justify-content:center;min-height:40px}
+.apcard .warnline{font-size:12.5px;color:var(--ot)}
+.aempty{padding:18px 16px;color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.alist{margin-bottom:18px;overflow-x:auto}
+.alist table td,.alist table th{text-align:left}
+.alist .st-ok{color:var(--good)} .alist .st-no{color:var(--warn)}
+.tag.back{background:var(--ot-soft);color:var(--ot)}
+@media (max-width:900px){ .apcard .acts .btn{min-height:44px} .agrid{grid-template-columns:minmax(0,1fr)} }
 
 /* ----- หน้าต่าง / toast ----- */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -353,6 +374,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .tabs{flex-direction:row;flex:1;gap:4px}
   .tab{flex:1;flex-direction:column;gap:2px;padding:6px 4px;font-size:11px;text-align:center;justify-content:center}
   .tab .cnt{display:none}
+  .tab .cnt#navAppr:not([hidden]){display:block;position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;padding:0 5px;background:var(--warn);color:#fff;font-size:10.5px;line-height:17px}
   .side > .tab{flex:0 0 auto;width:auto;min-width:64px}
   .main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   .topbar{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
@@ -462,6 +484,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     <button class="tab on" data-view="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span>รายวัน</span></button>
     <button class="tab" data-view="person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>สรุปรายคน</span></button>
     <button class="tab" data-view="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg><span>สรุปจ่ายเงิน</span><span class="cnt" id="navWarn" hidden></span></button>
+    <button class="tab" data-view="approve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>อนุมัติ</span><span class="cnt" id="navAppr" hidden></span></button>
   </nav>
   <div class="side-sec">จัดการ</div>
   <button class="tab" id="navStaff" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3 3-4.6 6-4.6s5.4 1.6 6 4.6"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M18 14.6c1.6.6 2.6 2 3 4.4"/></svg><span>รายชื่อ / บัญชี</span></button>
@@ -522,6 +545,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
       <div class="scrollx"><table id="pTable"></table></div>
       <div class="empty" id="pEmpty" hidden></div>
     </div>
+  </div>
+
+  <div id="viewApprove" hidden>
+    <div id="aBody"></div>
   </div>
 
   <div id="viewDay">
@@ -604,8 +631,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-05.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-05T15:44:26+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-05.3'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-05T16:21:19+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -704,6 +731,7 @@ const FX_VIEWS = { // boxes = การ์ดหัวหน้า (เล่น
   day:    { root: '#viewDay',    boxes: '#viewDay > .card',    data: '#viewDay .stat, #tfoot tr',        items: '#tbody tr, #cards .pcard', nums: '#viewDay .stat .v' },
   person: { root: '#viewPerson', boxes: '#viewPerson > .card', data: '#pStats .stat, #pTable tfoot tr',  items: '#pTable tbody tr',         nums: '#pStats .stat .v' },
   pay:    { root: '#viewPay',    boxes: '#viewPay > .card',    data: '#yBody > .card, #yBody .ytop > .card, #yBody tfoot tr',  items: '#yBody tbody tr',          nums: '#yBody .ygroup h2 .amt', lock: true },
+  approve:{ root: '#viewApprove', boxes: '#viewApprove > .card', data: '#aBody .apcard, #aBody .alist', items: '#aBody .alist tbody tr', nums: '#aBody .apcard .nonum' },
 };
 function fxOn(){ try{ return !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches; }catch(e){ return false; } }
 /** ผู้ใช้สั่งเปลี่ยนสิ่งที่แสดงในหน้า view → การวาดครั้งถัดไปของหน้านั้นเล่นอนิเมชัน · all = รวมการ์ดหัวหน้า (เข้าแท็บ / ข้อมูลมาครั้งแรก) */
@@ -889,6 +917,7 @@ async function boot(){
     if(!$('#viewPay').hidden){ fxArm('pay'); renderPay(); }
     if(!$('#viewPerson').hidden) renderPerson();
     call('sync').then(showSync, fail); // เขียนชีตเบื้องหลัง ไม่ต้องรอ
+    loadApprovals(true);
   }catch(e){ clearInterval(slow); $('#sub').textContent = 'โหลดไม่สำเร็จ: ' + (e && e.message || e); fail(e); }
 }
 
@@ -929,8 +958,9 @@ function totals(list){
 /* ================= วาดหน้า ================= */
 function showEmpty(msg){ const e = $('#empty'); e.hidden = !msg; e.textContent = msg || ''; }
 
-function tags(c, a){
+function tags(c, a, r){
   let s = '';
+  if(r && r.back) s += `<span class="tag back" title="${h(r.note || '')}">ลงย้อนหลัง<\/span>`;
   if(!c.ok) s += `<span class="tag bad">${h(c.problem)}<\/span>`;
   if(c.late) s += `<span class="tag late">สาย ${c.late} น.<\/span>`;
   if(c.overnight) s += `<span class="tag adj">ข้ามวัน<\/span>`;
@@ -967,7 +997,7 @@ function render(){
   showEmpty('');
   $('#tbody').innerHTML = list.map(({r, a, c}, i) => `<tr data-name="${h(r.name)}">
     <td class="l muted">${i+1}<\/td>
-    <td class="l name">${h(r.name)}${tags(c, a)}<\/td>
+    <td class="l name">${h(r.name)}${tags(c, a, r)}<\/td>
     <td class="${c.late ? 'warn' : ''}">${timeCell(r.in, c.inR)}<\/td><td>${timeCell(r.out, c.outR)}<\/td>
     <td>${c.extraBreak ? `<span class="tag adj" ${c.autoBreak ? `title="พักอัตโนมัติ: ออกตั้งแต่ ${h(S.settings.autoBreakAfter)}"` : ''}>${c.extraBreak} น.${c.autoBreak ? ' อัตโนมัติ' : ''}<\/span>` : '<span class="muted">+<\/span>'}<\/td>
     <td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
@@ -981,7 +1011,7 @@ function render(){
   $('#cards').innerHTML = list.map(({r, a, c}) => `<div class="pcard" data-name="${h(r.name)}">
     <div class="top"><span class="nm">${h(r.name)}<\/span><span class="net">${baht(c.net)} ฿<\/span><\/div>
     <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
-    <div>${tags(c, a)}<\/div><\/div>`).join('') +
+    <div>${tags(c, a, r)}<\/div><\/div>`).join('') +
     `<div class="pcard"><div class="top"><span class="nm">รวม ${t.people} คน<\/span><span class="net">${baht(t.net)} ฿<\/span><\/div><\/div>`;
   fxPlay('day'); // เล่นเฉพาะเมื่อผู้ใช้เพิ่งเปลี่ยนวันที่ / เข้าแท็บ (ไม่เล่นตอนวาดซ้ำหลังบันทึก)
 }
@@ -1054,6 +1084,7 @@ function openPerson(name){
     <div class="row"><label for="fNoLunch">ไม่พักเที่ยง (ไม่หัก ${h(S.settings.lunchStart)}–${h(S.settings.lunchEnd)})<\/label><input type="checkbox" id="fNoLunch" ${a.noLunch ? 'checked' : ''}><\/div>
     <div class="row"><label for="fDeduct">หักอื่นๆ (บาท)<\/label><input type="number" id="fDeduct" min="0" step="0.01" value="${a.deduct || ''}" placeholder="0"><\/div>
     <div class="row"><input type="text" class="wide" id="fNote" maxlength="200" placeholder="หมายเหตุ (เช่น เบิกล่วงหน้า)" value="${h(a.note)}"><\/div>
+    ${r.note ? `<div class="hint" style="margin-top:8px">หมายเหตุในชีต: ${h(r.note)}<\/div>` : ''}
     <div id="fCalc"><\/div>
     <div class="foot"><button class="btn" id="fSum" style="margin-right:auto">👤 สรุปของคนนี้<\/button><button class="btn" data-x>ยกเลิก<\/button><button class="btn primary" id="fSave">บันทึก<\/button><\/div>`);
   $('#fSum', m.el).onclick = () => { m.close(); openPersonSummary(name); };
@@ -1191,7 +1222,7 @@ function buildWorkbook(days, label, only){
   days.forEach(date => computed(date).forEach(({r, a, c}) => {
     if(only && r.name !== only) return;
     detail.push([date, r.name, r.in, r.out, c.inR, c.outR, c.late, a.noLunch ? 'ใช่' : '', c.extraBreak || '', +hrs(c.work), +hrs(c.normal), +hrs(c.ot),
-      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
+      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, r.back ? 'เวลาเข้าลงย้อนหลัง' : '', c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
     const p = per[r.name] || (per[r.name] = {days:0, late:0, normal:0, ot:0, normalPay:0, otPay:0, deduct:0, net:0});
     p.days++; p.late += c.late; p.normal += c.normal; p.ot += c.ot;
     p.normalPay += c.normalPay; p.otPay += c.otPay; p.deduct += c.deduct; p.net += c.net;
@@ -1274,6 +1305,7 @@ const PAGES = {
   day:    ['ค่าแรงรายวัน', 'เวลาเข้า-ออก ชั่วโมงทำงาน OT และยอดจ่ายของแต่ละวัน', 'รายวัน'],
   person: ['สรุปรายคน', 'ยอดรวมของพนักงานแต่ละคนในช่วงวันที่ที่เลือก', 'สรุปรายคน'],
   pay:    ['สรุปจ่ายเงิน', 'ตรวจบัญชีก่อนโอน แบ่งรอบโอนทีละ 10 คน และส่งออก Excel รายจ่ายคลังรายวัน', 'สรุปจ่ายเงิน'],
+  approve:['อนุมัติ', 'คำขอลงเวลาเข้างานย้อนหลัง และการเปลี่ยนเครื่องลงเวลาของพนักงาน', 'อนุมัติ'],
 };
 /** แถบไฮไลต์ของเมนูซ้าย (จอแคบ = แถบล่าง) เลื่อนไปอยู่ใต้เมนูที่เลือก */
 function movePill(){
@@ -1288,7 +1320,7 @@ window.addEventListener('resize', () => movePill());
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill());
 
 function showView(v){
-  if($({day: '#viewDay', person: '#viewPerson', pay: '#viewPay'}[v]).hidden) fxArm(v, true); // เปลี่ยนแท็บ → เล่นอนิเมชันของหน้านั้น (รวมการ์ดหัวหน้า)
+  if($({day: '#viewDay', person: '#viewPerson', pay: '#viewPay', approve: '#viewApprove'}[v]).hidden) fxArm(v, true); // เปลี่ยนแท็บ → เล่นอนิเมชันของหน้านั้น (รวมการ์ดหัวหน้า)
   document.querySelectorAll('#nav .tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
   const P = PAGES[v]; $('#pageTitle').textContent = P[0]; $('#pageSub').textContent = P[1]; $('#crumbNow').textContent = P[2];
   movePill();
@@ -1297,8 +1329,10 @@ function showView(v){
   $('#viewDay').hidden = v !== 'day';
   $('#viewPerson').hidden = v !== 'person';
   $('#viewPay').hidden = v !== 'pay';
+  $('#viewApprove').hidden = v !== 'approve';
   if(v === 'person'){ initPerson(); renderPerson(); }
   if(v === 'pay') renderPay();
+  if(v === 'approve') loadApprovals();
   glideAll();
   // หน้ารายวันไม่ได้วาดใหม่ตอนสลับแท็บ → เล่นกับของที่แสดงอยู่ (ถ้ากำลังโหลดวันใหม่ ปล่อยให้ render() เล่นเอง)
   if(v === 'day') Promise.resolve().then(() => { if(!FX.busy.day) fxPlay('day'); });
@@ -1428,7 +1462,7 @@ async function renderPerson(){
       stat('ยอดรวม (บาท)', baht(T.net), T.deduct ? `หักแล้ว ${baht(T.deduct)}` : '', 'total');
     $('#pTable').innerHTML = `<thead><tr><th class="l">วันที่<\/th><th>เข้า<\/th><th>ออก<\/th><th>พักเพิ่ม<\/th><th>ทำงาน<\/th><th>ปกติ<\/th><th>OT<\/th><th>ค่าแรงปกติ<\/th><th>ค่า OT<\/th><th>หัก<\/th><th>สุทธิ<\/th><\/tr><\/thead>
       <tbody>${items.map(({date, r, a, c}) => `<tr data-pd="${date}" data-pn="${h(r.name)}">
-        <td class="l">${h(thDay(date))}${tags(c, a)}<\/td>
+        <td class="l">${h(thDay(date))}${tags(c, a, r)}<\/td>
         <td class="${c.late ? 'warn' : ''}">${timeCell(r.in, c.inR)}<\/td><td>${timeCell(r.out, c.outR)}<\/td>
         <td>${c.extraBreak ? c.extraBreak + ' น.' : '–'}<\/td><td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
         <td>${c.ot ? `<span class="tag ot">${hmStr(c.ot)}<\/span>` : '–'}<\/td>
@@ -2115,6 +2149,19 @@ const DEMO_API = (() => {
       return setAdj(date, a => names.forEach(n => a[n] = Object.assign({}, a[n], {breakMin:auto ? 0 : Math.round(+breakMin || 0), breakSet:!auto}))); },
     saveStaff({regular, extra}){ st.staff = {regular: regular || [], extra: extra || []}; save(); return {staff: st.staff}; },
     saveExport(){ return {url:'#'}; },
+    approvals(){ return st.appr || (st.appr = {checkinReady: true,
+      requests: [{id: 'r1', sent: fmtD(new Date()) + ' 09:12:00', name: names[2], date: rows[rows.length - 3].date, time: '08:20', dist: 12, curIn: '', curOut: '17:30'}],
+      devicesPending: [{id: 'd9', name: names[0], status: 'รออนุมัติ', at: fmtD(new Date()) + ' 08:40:00', ua: 'Mozilla/5.0 (Linux; Android 14; SM-A546E)', others: 1}],
+      devicesActive: names.slice(0, 5).map((n, i) => ({id: 'd' + i, name: n, status: 'ใช้งาน', at: '2026-12-01 08:3' + i + ':00', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1)', used: fmtD(new Date()) + ' 08:0' + i})),
+      recent: []}); },
+    decideBackdate({id, approve}){ const a = this.approvals(), q = a.requests.find(x => x.id === id);
+      a.requests = a.requests.filter(x => x.id !== id); a.recent.unshift({name: q.name, date: q.date, time: q.time, status: approve ? 'อนุมัติ' : 'ไม่อนุมัติ', decided: fmtD(new Date()) + ' 10:00:00', note: ''}); save();
+      return {done: approve ? 'approved' : 'rejected', date: q.date, approvals: a}; },
+    decideDevice({id, action}){ const a = this.approvals(), x = [...a.devicesPending, ...a.devicesActive].find(y => y.id === id);
+      a.devicesPending = a.devicesPending.filter(y => y.id !== id);
+      if(action === 'approve'){ a.devicesActive = a.devicesActive.filter(y => y.name !== x.name); a.devicesActive.push(Object.assign({}, x, {status: 'ใช้งาน', others: 0})); }
+      if(action === 'revoke') a.devicesActive = a.devicesActive.filter(y => y.id !== id);
+      save(); return {done: action, approvals: a}; },
     sync(){ return {changed:false}; },
   };
 })();
@@ -2123,6 +2170,88 @@ const DEMO_API = (() => {
    iPhone ไม่สนคำสั่งห้ามซูมใน meta viewport จึงต้องกันท่าบีบนิ้วด้วยสคริปต์ (เลื่อนหน้า/เลื่อนตารางยังทำได้ปกติ) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
 document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive: false});
+
+/* ================= อนุมัติ (คำขอลงย้อนหลัง + เครื่องลงเวลา จากแอปลงเวลา) ================= */
+const A = { data: null, seq: 0, busy: false };
+/** quiet = โหลดเงียบๆ เพื่อนับป้ายบนเมนู (ตอนเปิดแอป / หลังซิงก์) */
+async function loadApprovals(quiet){
+  const seq = ++A.seq;
+  if(!quiet && !A.data) $('#aBody').innerHTML = '<div class="card empty">กำลังโหลด…<\/div>';
+  try{
+    const d = await call('approvals');
+    if(seq !== A.seq) return;
+    A.data = d; setApprBadge();
+    if(!$('#viewApprove').hidden) paintApprovals(!quiet);
+  }catch(e){
+    if(seq !== A.seq) return;
+    if(!quiet) $('#aBody').innerHTML = `<div class="card empty">โหลดรายการอนุมัติไม่ได้: ${h(e && e.message || e)}<br><span class="hint">ถ้าเพิ่งอัปเดต ตรวจว่าวางไฟล์ Approve.gs และแก้ Api.gs ในแอปคิดเงินแล้ว<\/span><\/div>`;
+  }
+}
+function setApprBadge(){
+  const d = A.data || {}, n = (d.requests || []).length + (d.devicesPending || []).length;
+  fxBadge($('#navAppr'), n ? String(n) : ''); $('#navAppr').hidden = !n;
+}
+const uaShort = ua => { ua = String(ua || ''); const m = ua.match(/iPhone|iPad|Android[^;)]*|Windows|Macintosh/); return m ? m[0].replace('Macintosh', 'Mac') : (ua ? ua.slice(0, 40) : 'ไม่ทราบรุ่น'); };
+const dtText = t => { const m = String(t || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/); return m ? thDay(m[1]) + ' ' + m[2] : String(t || ''); };
+function paintApprovals(play){
+  const d = A.data || {}, R = d.requests || [], P = d.devicesPending || [], ACT = d.devicesActive || [], REC = d.recent || [];
+  if(play) fxArm('approve');
+  const reqCard = q => `<div class="card apcard">
+      <div class="who">${h(q.name)}<\/div>
+      <div class="big">เข้า ${h(q.time)} น. <span class="hint">· ${h(thDay(q.date, true))}<\/span><\/div>
+      <div class="meta">${q.curOut ? `วันนั้นมีเวลาออก <b>${h(q.curOut)} น.<\/b>` : 'วันนั้นยังไม่มีการลงเวลา (อนุมัติแล้วจะเพิ่มแถวใหม่)'}${q.curIn ? `<br><span class="warn">มีเวลาเข้าแล้ว ${h(q.curIn)} น. — อนุมัติจะไม่ลงทับ<\/span>` : ''}<br>ส่งเมื่อ ${h(dtText(q.sent))}${q.dist !== '' ? ` · ห่างออฟฟิศ ${h(q.dist)} ม.` : ''}<\/div>
+      <div class="acts"><button class="btn primary" data-abk="${h(q.id)}|1">อนุมัติ<\/button><button class="btn" data-abk="${h(q.id)}|0">ไม่อนุมัติ<\/button><\/div><\/div>`;
+  const devCard = x => `<div class="card apcard">
+      <div class="who">${h(x.name)}<\/div>
+      <div class="meta">ขอใช้เครื่องใหม่: <b>${h(uaShort(x.ua))}<\/b><br>ลงทะเบียนเมื่อ ${h(dtText(x.at))}<\/div>
+      ${x.others ? `<div class="warnline">มีเครื่องที่ใช้อยู่ ${x.others} เครื่อง — อนุมัติแล้วเครื่องเดิมจะใช้ไม่ได้<\/div>` : ''}
+      <div class="acts"><button class="btn primary" data-adv="${h(x.id)}|approve">อนุมัติ${x.others ? ' (แทนเครื่องเดิม)' : ''}<\/button><button class="btn" data-adv="${h(x.id)}|reject">ไม่อนุมัติ<\/button><\/div><\/div>`;
+  $('#aBody').innerHTML =
+    (d.checkinReady === false ? '<div class="card aempty">ยังไม่มีข้อมูลจากแอปลงเวลา — แท็บ "เครื่องลงเวลา" และ "คำขอลงย้อนหลัง" จะถูกสร้างเมื่อพนักงานใช้แอปลงเวลาเวอร์ชันใหม่ครั้งแรก<\/div>' : '') +
+    `<div class="asec"><h3>คำขอลงเวลาเข้างานย้อนหลัง<\/h3><small>${R.length ? R.length + ' รายการรออนุมัติ' : 'ไม่มีรายการรอ'}<\/small><\/div>` +
+    (R.length ? `<div class="agrid">${R.map(reqCard).join('')}<\/div>` : '<div class="card aempty">ไม่มีคำขอที่รออนุมัติ<\/div>') +
+    `<div class="asec"><h3>เครื่องลงเวลาที่รออนุมัติ<\/h3><small>${P.length ? P.length + ' เครื่อง' : 'ไม่มีรายการรอ'}<\/small><\/div>` +
+    (P.length ? `<div class="agrid">${P.map(devCard).join('')}<\/div>` : '<div class="card aempty">ไม่มีเครื่องที่รออนุมัติ<\/div>') +
+    `<div class="asec"><h3>เครื่องที่ใช้งานอยู่<\/h3><small>${ACT.length} เครื่อง · พนักงาน 1 คนใช้ได้ 1 เครื่อง<\/small><\/div>` +
+    (ACT.length ? `<div class="card alist"><table><thead><tr><th>ชื่อ<\/th><th>เครื่อง<\/th><th>ลงทะเบียนเมื่อ<\/th><th>ใช้ล่าสุด<\/th><th><\/th><\/tr><\/thead><tbody>${
+      ACT.slice().sort((a, b) => a.name.localeCompare(b.name, 'th')).map(x => `<tr><td>${h(x.name)}<\/td><td>${h(uaShort(x.ua))}<\/td><td>${h(dtText(x.at))}<\/td><td>${h(dtText(x.used)) || '–'}<\/td><td style="text-align:right"><button class="btn" data-adv="${h(x.id)}|revoke">ยกเลิกเครื่อง<\/button><\/td><\/tr>`).join('')
+    }<\/tbody><\/table><\/div>` : '<div class="card aempty">ยังไม่มีเครื่องที่ลงทะเบียน<\/div>') +
+    (REC.length ? `<div class="asec"><h3>ตัดสินล่าสุด<\/h3><small>คำขอลงย้อนหลัง<\/small><\/div><div class="card alist"><table><thead><tr><th>ชื่อ<\/th><th>วันที่<\/th><th>เวลาเข้า<\/th><th>ผล<\/th><th>เมื่อ<\/th><\/tr><\/thead><tbody>${
+      REC.map(x => `<tr><td>${h(x.name)}<\/td><td>${h(thDay(x.date))}<\/td><td>${h(x.time)}<\/td><td class="${x.status === 'อนุมัติ' ? 'st-ok' : 'st-no'}">${h(x.status)}${x.note && x.status !== 'อนุมัติ' ? ` <span class="hint">${h(x.note)}<\/span>` : ''}<\/td><td>${h(dtText(x.decided))}<\/td><\/tr>`).join('')
+    }<\/tbody><\/table><\/div>` : '');
+  fxPlay('approve');
+}
+/** ปุ่มอนุมัติ: ถามยืนยันในหน้าต่าง แล้วส่ง → วาดรายการใหม่จากผลที่เซิร์ฟเวอร์ส่งกลับ */
+function confirmBox(title, body, okText, run){
+  const m = modal(`<h2>${h(title)}<\/h2><div class="muted" style="white-space:pre-line">${h(body)}<\/div>
+    <div class="foot"><button class="btn" data-x>ยกเลิก<\/button><button class="btn primary" id="cfOk">${h(okText)}<\/button><\/div>`);
+  $('#cfOk', m.el).onclick = async () => { const b = $('#cfOk', m.el); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+    try{ await run(); m.close(); }catch(e){ b.disabled = false; b.textContent = okText; fail(e); } };
+}
+$('#aBody').addEventListener('click', e => {
+  const bk = e.target.closest('[data-abk]'), dv = e.target.closest('[data-adv]');
+  if(bk){
+    const [id, ok] = bk.dataset.abk.split('|'), q = (A.data.requests || []).find(x => x.id === id); if(!q) return;
+    const yes = ok === '1';
+    confirmBox(yes ? 'อนุมัติเวลาเข้างาน' : 'ไม่อนุมัติคำขอ', q.name + '\n' + thDay(q.date, true) + ' เวลาเข้า ' + q.time + ' น.' + (yes ? '\n\nระบบจะลงเวลานี้ในชีต "บันทึกเวลา" พร้อมหมายเหตุว่าลงย้อนหลัง' : ''), yes ? 'อนุมัติ' : 'ไม่อนุมัติ', async () => {
+      const res = await call('decideBackdate', {id, approve: yes});
+      A.data = res.approvals; setApprBadge(); paintApprovals(false);
+      if(res.done === 'approved'){ delete S.cache[res.date]; if(S.date === res.date) go(res.date, true); }
+      toast(res.done === 'approved' ? '✓ อนุมัติแล้ว ลงเวลาในชีตแล้ว' : res.done === 'conflict' ? res.message : '✓ ไม่อนุมัติแล้ว', 4000, res.done === 'conflict' ? '' : 'ok');
+    });
+  }
+  if(dv){
+    const [id, action] = dv.dataset.adv.split('|'), x = [...(A.data.devicesPending || []), ...(A.data.devicesActive || [])].find(y => y.id === id); if(!x) return;
+    const T = {approve: ['อนุมัติเครื่องใหม่', 'อนุมัติ', x.others ? '\n\nเครื่องเดิมของ ' + x.name + ' จะใช้ลงเวลาไม่ได้อีก' : ''],
+               reject: ['ไม่อนุมัติเครื่อง', 'ไม่อนุมัติ', '\n\nเครื่องนี้จะลงเวลาไม่ได้'],
+               revoke: ['ยกเลิกเครื่อง', 'ยกเลิกเครื่อง', '\n\nเครื่องนี้จะลงเวลาไม่ได้ทันที\nพนักงานต้องลงทะเบียนเครื่องใหม่และรอหัวหน้าอนุมัติ']}[action];
+    confirmBox(T[0], x.name + ' · ' + uaShort(x.ua) + T[2], T[1], async () => {
+      const res = await call('decideDevice', {id, action});
+      A.data = res.approvals; setApprBadge(); paintApprovals(false);
+      toast('✓ ' + T[1] + 'แล้ว', 3000, 'ok');
+    });
+  }
+});
 
 /* ---------- แจ้งเตือนเมื่อมีเวอร์ชันใหม่ (เฉพาะเปิดจาก GitHub Pages) ----------
    ทุก 5 นาที และทุกครั้งที่กลับมาเปิดแอป อ่านเลขเวอร์ชันจากไฟล์บนเว็บ (ไม่ใช้แคช) ถ้าใหม่กว่า แสดงแถบให้กดอัปเดต — ไม่โหลดใหม่เอง (กันข้อมูลที่กำลังกรอกหาย) */
@@ -2135,7 +2264,7 @@ async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'});
     const t = await res.text();
-    const v = (t.match(/PAGE_VERSION = '([^']+)'/) || [])[1], b = (t.match(/PAGE_BUILT = '([^']+)'/) || [])[1];
+    const v = (t.match(/PAGE_VERSION = '([^']+)'/) || [])[1], b = (t.match(/PAGE_BUILT = '2026-12-05T16:21:19+07:00']+)'/) || [])[1];
     if(!v || verCmp(v, PAGE_VERSION) <= 0 || v === UPD_SEEN) return;
     showUpdate(v, b);
   }catch(e){ /* ออฟไลน์ / เน็ตหลุด: ลองใหม่รอบหน้า */ }

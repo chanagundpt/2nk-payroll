@@ -24,6 +24,9 @@ function doPost(e) {
     if (fn === 'ping') result = { ok: true };
     else if (fn === 'calc') result = calcScript_();            // กฎคิดเงิน (Calc.gs) ให้หน้าเว็บคำนวณแบบเดียวกับชีต "คิดเงิน"
     else if (fn === 'saveExport') throw new Error('หน้าเว็บนี้ดาวน์โหลด Excel ในเครื่องโดยตรง');
+    else if (fn === 'approvals') result = approvals_();         // หน้า "อนุมัติ" (Approve.gs)
+    else if (fn === 'decideBackdate') result = decideBackdate_(req.args || {});
+    else if (fn === 'decideDevice') result = decideDevice_(req.args || {});
     else result = api(fn, req.args || {});                       // คำสั่งเดิมใน Code.gs (API_)
     out = { ok: true, result: result };
   } catch (err) {
