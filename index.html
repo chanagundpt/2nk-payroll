@@ -286,6 +286,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .yrounds .yr .amt{font-variant-numeric:tabular-nums}
 .yrounds .btn{padding:2px 9px;font-size:11.5px;border-radius:999px}
 .ytbl tbody tr.yround{cursor:default}
+/* จัดลำดับรายชื่อ (ให้ตรงกับลำดับในแอปธนาคาร) */
+.ygroup h2 .ysort{align-self:center;padding:5px 13px;font-size:12.5px;border-radius:999px;margin-left:4px}
+.ygroup h2 .ysort.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ysorthint{padding:0 16px 10px}
+.ytbl.sorting col.c-no{width:112px}
+.ytbl .mv{display:inline-flex;align-items:center;gap:4px}
+.ytbl .mv b{min-width:22px;text-align:center;font-weight:500;color:var(--ink2)}
+.ytbl .mv button{width:32px;height:32px;padding:0;border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:9px;cursor:pointer;font-size:11px;line-height:1}
+.ytbl .mv button:disabled{opacity:.25;cursor:default}
+.ytbl tbody tr.moved td,.ytbl tbody tr.moved td.stick,.ytbl tbody tr.moved td.no,.ytbl tbody tr.moved td.tot{background:color-mix(in srgb,var(--card) 82%,var(--ink))}
 .ytbl tbody tr.yround td,.ytbl tbody tr.yround:hover td.stick{background:var(--card2);font-weight:600;border-bottom:1px solid var(--line2);border-top:1px solid var(--line2)}
 .ytbl tr.yround small{font-weight:400;color:var(--muted);margin-left:8px}
 .ytbl tr.yround td.tot{font-weight:700}
@@ -365,6 +375,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .ytbl tbody tr.yround td.no{background:var(--card2)}
   .ytbl tr.yround small{display:block;margin:0}
   .ygroup h2 .amt{font-size:20px}
+  .ytbl.sorting col.c-no{width:102px}
+  .ytbl.sorting th.stick,.ytbl.sorting td.stick{left:102px}
+  .ytbl.sorting th.no,.ytbl.sorting td.no{padding-left:4px;padding-right:4px}
+  .ytbl .mv{gap:2px}
+  .ytbl .mv b{min-width:18px}
+  .ytbl .mv button{width:34px;height:38px}
 }
 @media (max-width:640px){ .shead{display:none} .srow{grid-template-columns:24px 96px minmax(0,1fr)} .srow .nm{grid-column:2 / 4} .srow .bn{grid-column:2} .srow .bk{grid-column:3} .srow .acts{grid-column:2 / 4;grid-row:3;justify-content:flex-end} .srow > :first-child{grid-row:1 / 4;align-self:start;padding-top:12px} }
 
@@ -568,7 +584,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-04.8'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_VERSION = '2026-12-05.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
 const $ = (q, el) => (el || document).querySelector(q);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = x => x.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1431,7 +1447,7 @@ function openPersonSummary(name){
    รายวันประจำ / รายวันเสริม เรียงตามรายชื่อที่ตั้งไว้ (S.staff) · คอลัมน์ = วันที่มีคนในกลุ่มทำงาน · ช่อง = เงินสุทธิของวันนั้น */
 const PAY_GROUPS = [['regular', 'รายวันประจำ'], ['extra', 'รายวันเสริม']];
 const EN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const Y = { seq: 0, days: [], from: '', to: '' };
+const Y = { sorting: {regular: false, extra: false},  seq: 0, days: [], from: '', to: '' };
 
 /** หัวคอลัมน์แบบไฟล์เดิม: 2-พ.ย.-26 */
 function payHead(d){ const x = parseD(d); return x.getDate() + '-' + MONTHS[x.getMonth()] + '-' + String(x.getFullYear()).slice(-2); }
@@ -1552,8 +1568,9 @@ function payTable(g, label, all, dates){
   const endOf = {}; rounds.forEach(r => endOf[r.to] = r); // เลขลำดับของคนสุดท้ายในแต่ละรอบ
   const roundSum = rounds.reduce((s, r) => CALC.money(s + r.sum), 0);
   const payable = rows.filter(x => x.total > 0).length;
-  const body = rows.map((x, i) => `<tr>
-    <td class="no muted">${i + 1}<\/td>
+  const sorting = !none && Y.sorting[g];
+  const body = rows.map((x, i) => `<tr data-row="${h(x.p.name)}">
+    <td class="no muted">${sorting ? `<span class="mv"><button type="button" data-sortmv="${g}|-1" data-n="${h(x.p.name)}" title="เลื่อนขึ้น" ${i ? '' : 'disabled'}>▲<\/button><b>${i + 1}<\/b><button type="button" data-sortmv="${g}|1" data-n="${h(x.p.name)}" title="เลื่อนลง" ${i < rows.length - 1 ? '' : 'disabled'}>▼<\/button><\/span>` : i + 1}<\/td>
     <td class="nm stick">${h(x.p.name)}${x.notes.length ? ` <span class="tag bad" title="${h(x.notes.join('\n'))}">ข้อมูลไม่ครบ ${x.notes.length} วัน<\/span>` : ''}<\/td>
     ${none ? `<td class="bank" colspan="2" style="cursor:default"><button class="btn" data-mv="regular" data-n="${h(x.p.name)}">→ ประจำ<\/button> <button class="btn" data-mv="extra" data-n="${h(x.p.name)}">→ เสริม<\/button><\/td>`
       : x.p.bank ? (([bn, no], bad) => `<td class="bank${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${bad ? '⚠ ' : ''}${h(bn)}<\/td><td class="bank acct${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${h(no)}<\/td>`)(splitBank(x.p.bank), bankIssue(x.p.bank))
@@ -1565,11 +1582,12 @@ function payTable(g, label, all, dates){
     <td class="tot">${x.total ? baht(x.total) : '-'}<\/td>
   <\/tr>${endOf[i + 1] ? payRoundRow(endOf[i + 1], dates.length) : ''}`).join('');
   return `<div class="card ygroup${none ? ' ywarn' : ''}">
-    <h2>${h(label)} <small>${all.length} คน · มีการลงเวลาทำงานในช่วงนี้ ${worked} คน${rows.length < all.length ? ` · แสดง ${rows.length} คน` : ''}<\/small><span class="amt">${baht(grand)} บาท<\/span><\/h2>
+    <h2>${h(label)} <small>${all.length} คน · มีการลงเวลาทำงานในช่วงนี้ ${worked} คน${rows.length < all.length ? ` · แสดง ${rows.length} คน` : ''}<\/small>${none || rows.length < 2 ? '' : `<button type="button" class="btn ysort${sorting ? ' on' : ''}" data-sort="${g}">${sorting ? '✓ เสร็จ' : '↕ จัดลำดับ'}<\/button>`}<span class="amt">${baht(grand)} บาท<\/span><\/h2>
+    ${sorting ? '<div class="hint ysorthint">กด ▲ ▼ เพื่อเรียงให้ตรงกับลำดับในแอปธนาคาร ระบบจำลำดับไว้ให้ทุกครั้งที่เปิดสรุป (Excel และปุ่มคัดลอกใช้ลำดับนี้ด้วย)<\/div>' : ''}
     ${none ? '<div class="hint" style="padding:0 14px 8px">มีค่าแรงในช่วงนี้แต่ยังไม่อยู่ในรายวันประจำหรือรายวันเสริม — กดเลือกกลุ่ม ไม่งั้นจะไม่อยู่ในไฟล์ Excel<\/div>' : ''}
     ${!none && !rounds.length && payable ? `<div class="yrounds"><span class="hint">โอนครั้งเดียว ${payable} คน<\/span><button type="button" class="btn" data-copy="${g}|0" title="คัดลอก ลำดับ / ชื่อ / ธนาคาร / เลขบัญชี / ยอด">คัดลอกรายการโอน<\/button><\/div>` : ''}
     ${rounds.length ? `<div class="yrounds"><span class="hint">โอนกลุ่มได้ครั้งละ ${PAY_ROUND} คน · แบ่ง ${rounds.length} รอบ:<\/span>${rounds.map(r => `<span class="yr"><b>รอบที่ ${r.n}<\/b> ${payRoundInfo(r)}<b class="amt">${baht(r.sum)}<\/b><button type="button" class="btn" data-copy="${g}|${r.n}" title="คัดลอกรายการโอนของรอบนี้">คัดลอก<\/button><\/span>`).join('')}<span class="hint">รวมทุกรอบ ${baht(roundSum)} บาท ${Math.abs(roundSum - grand) < 0.005 ? '✓ ตรงกับยอดรวม' : '⚠ ไม่เท่ายอดรวมของตาราง (มีคนยอดติดลบ)'}<\/span><\/div>` : ''}
-    <div class="scrollx"><table class="ytbl" style="min-width:${774 + dates.length * 100}px">
+    <div class="scrollx"><table class="ytbl${sorting ? ' sorting' : ''}" style="min-width:${774 + dates.length * 100}px">
       <colgroup><col class="c-no"><col class="c-nm"><col class="c-bn"><col class="c-ac">${dates.map(() => '<col>').join('')}<col class="c-tot"><\/colgroup>
       <thead><tr><th class="no">ลำดับ<\/th><th class="stick">รายชื่อ<\/th>${none ? '<th colspan="2">จัดกลุ่ม<\/th>' : '<th>บัญชีธนาคาร<\/th><th>เลขบัญชี<\/th>'}${dates.map(d => `<th>${payHead(d)}<\/th>`).join('')}<th class="tot">ยอดรวม<\/th><\/tr><\/thead>
       <tbody>${body || `<tr><td colspan="${5 + dates.length}" class="zero">ไม่มีรายชื่อตามตัวเลือก "แสดงรายชื่อ"<\/td><\/tr>`}<\/tbody>
@@ -1648,6 +1666,64 @@ function paintPay(){
     (D.none.length ? payTable('none', '⚠ ยังไม่ได้จัดกลุ่ม', D.none, cols) : '') +
     PAY_GROUPS.map(([g, l]) => payTable(g, l, D[g], cols)).join('');
   fxPlay('pay'); // เล่นเฉพาะเมื่อผู้ใช้เพิ่งเปลี่ยนช่วงวันที่ / ตัวกรอง / เข้าแท็บ (ไม่เล่นตอนวาดซ้ำหลังบันทึกรายชื่อ หรือก่อนสร้าง Excel)
+}
+
+/* ---------- จัดลำดับรายชื่อในหน้าสรุปจ่ายเงิน: ลำดับเก็บในรายชื่อกลุ่ม (STAFF_LIST บนเซิร์ฟเวอร์) จึงจำไว้ทุกเครื่อง ---------- */
+let SORT_T = 0, SORT_SAVING = null;
+/** เลื่อนชื่อขึ้น/ลง 1 ตำแหน่ง เทียบกับแถวที่แสดงอยู่ (ข้ามคนที่ถูกซ่อนด้วยตัวกรอง) — ยอดเงินผูกกับชื่อ ไม่ใช่กับลำดับ */
+function moveRow(g, name, dir){
+  const vis = payVisible(payData(Y.days)[g]).map(x => x.p.name);
+  const i = vis.indexOf(name), j = i + dir;
+  if(i < 0 || j < 0 || j >= vis.length) return;
+  const list = S.staff[g], from = list.findIndex(p => p.name === name);
+  if(from < 0) return;
+  const p = list.splice(from, 1)[0];
+  let to = list.findIndex(q => q.name === vis[j]);
+  if(dir > 0) to++;
+  list.splice(to, 0, p);
+  const old = rowTops(g);
+  fxDisarm('pay'); paintPay();
+  glideRows(g, old, name);
+  queueOrderSave();
+}
+function rowTops(g){
+  const out = {}, card = document.querySelector('#yBody [data-sort="' + g + '"]');
+  const box = card && card.closest('.ygroup');
+  if(box) box.querySelectorAll('tbody tr[data-row]').forEach(tr => out[tr.dataset.row] = tr.getBoundingClientRect().top);
+  return out;
+}
+/** แถวที่ย้ายไหลจากตำแหน่งเดิมไปตำแหน่งใหม่ (FLIP) แทนการกระโดด */
+function glideRows(g, old, moved){
+  const card = document.querySelector('#yBody [data-sort="' + g + '"]'), box = card && card.closest('.ygroup');
+  if(!box) return;
+  const trs = [...box.querySelectorAll('tbody tr[data-row]')];
+  const hit = trs.find(tr => tr.dataset.row === moved);
+  if(hit){ hit.classList.add('moved'); setTimeout(() => hit.classList.remove('moved'), 1200); }
+  if(!fxOn()) return;
+  trs.forEach(tr => {
+    const dy = old[tr.dataset.row] == null ? 0 : old[tr.dataset.row] - tr.getBoundingClientRect().top;
+    if(!dy) return;
+    tr.style.transition = 'none'; tr.style.transform = 'translateY(' + dy + 'px)';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      tr.style.transition = 'transform .9s cubic-bezier(.16,1,.3,1)'; tr.style.transform = '';
+      setTimeout(() => { tr.style.transition = ''; }, 950);
+    }));
+  });
+}
+/** บันทึกลำดับหลังหยุดกดสักครู่ (กดหลายครั้งติดกัน = บันทึกครั้งเดียว) */
+function queueOrderSave(now){
+  clearTimeout(SORT_T);
+  SORT_T = setTimeout(async () => {
+    const sent = JSON.stringify(S.staff);
+    try{
+      SORT_SAVING = call('saveStaff', JSON.parse(sent));
+      const res = await SORT_SAVING;
+      if(JSON.stringify(S.staff) === sent) S.staff = res.staff; // ระหว่างบันทึกมีการเลื่อนเพิ่ม → เก็บลำดับล่าสุดในเครื่องไว้ แล้วบันทึกรอบถัดไป
+      S.staffApi = true;
+      toast('✓ บันทึกลำดับแล้ว', 1800);
+    }catch(e){ fail(e); }
+    finally{ SORT_SAVING = null; }
+  }, now ? 0 : 900);
 }
 
 async function saveStaff(next, msg){
@@ -1829,6 +1905,8 @@ $('#yQuick').onclick = e => { const b = e.target.closest('[data-f]'); if(!b) ret
 $('#yXls').onclick = exportPay;
 $('#yStaff').onclick = openStaff;
 $('#yBody').addEventListener('click', async e => {
+  const sm = e.target.closest('[data-sortmv]'); if(sm){ const [g, d] = sm.dataset.sortmv.split('|'); moveRow(g, sm.dataset.n, +d); return; }
+  const so = e.target.closest('[data-sort]'); if(so){ const g = so.dataset.sort; Y.sorting[g] = !Y.sorting[g]; if(!Y.sorting[g] && SORT_T) queueOrderSave(true); fxDisarm('pay'); paintPay(); return; }
   const cp = e.target.closest('[data-copy]'); if(cp){ const [g, n] = cp.dataset.copy.split('|'), t = transferText(g, +n);
     copyText(t.text, `คัดลอก${+n ? 'รอบที่ ' + n : 'รายการโอน'} ${t.count} คน · ${baht(t.sum)} บาท แล้ว`); return; }
   const bk = e.target.closest('[data-bank]'); if(bk){ openBank(bk.dataset.bank); return; }
