@@ -181,6 +181,8 @@ tfoot td{font-weight:600;border-bottom:0}
 .apcard .acts{display:flex;gap:8px;margin-top:2px}
 .apcard .acts .btn{flex:1;justify-content:center;min-height:40px}
 .apcard .warnline{font-size:12.5px;color:var(--ot)}
+.apcard .olddev{display:flex;flex-direction:column;gap:2px;margin:10px 0 2px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--muted)}.apcard .olddev b{color:var(--ink);font-weight:600}
+.apcard .olddev .warn{color:var(--ot)}
 .aempty{padding:18px 16px;color:var(--muted);font-size:13.5px;margin-bottom:18px}
 .alist{margin-bottom:18px;overflow-x:auto}
 .alist table td,.alist table th{text-align:left}
@@ -631,8 +633,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-08.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-08T14:23:53+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-08.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-09T00:07:39+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -2192,7 +2194,16 @@ function setApprBadge(){
   const d = A.data || {}, n = (d.requests || []).length + (d.devicesPending || []).length;
   fxBadge($('#navAppr'), n ? String(n) : ''); $('#navAppr').hidden = !n;
 }
-const uaShort = ua => { ua = String(ua || ''); const m = ua.match(/iPhone|iPad|Android[^;)]*|Windows|Macintosh/); return m ? m[0].replace('Macintosh', 'Mac') : (ua ? ua.slice(0, 40) : 'ไม่ทราบรุ่น'); };
+/** ข้อความเครื่องจากแอปลงเวลา: รุ่นใหม่ส่งมาสั้นๆ "iPhone iOS 18.1 · LINE · ลิงก์ github | เคยเป็น: …" · รุ่นแรกเป็น userAgent เต็ม (ถูกตัดที่ 120 ตัวอักษร) */
+const uaShort = ua => { ua = String(ua || '').split(' | ')[0];
+  if(!ua) return 'ไม่ทราบรุ่น';
+  if(!/^Mozilla/.test(ua)) return ua;
+  let dev = (ua.match(/iPhone|iPad|Android|Windows|Macintosh/) || ['อื่นๆ'])[0].replace('Macintosh', 'Mac'), m;
+  if(/iPhone|iPad/.test(ua) && (m = ua.match(/OS (\d+)_(\d+)/))) dev += ' iOS ' + m[1] + '.' + m[2];
+  const app = / Line\//i.test(ua) ? 'LINE' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /EdgiOS|Edg\//.test(ua) ? 'Edge'
+    : /Version\/[\d.]+/.test(ua) ? 'Safari' : /iPhone|iPad/.test(ua) ? 'แอปอื่น (เช่น LINE / สแกน QR)' : '';
+  return dev + (app ? ' · ' + app : ''); };
+const uaPrev = ua => { const m = String(ua || '').match(/ \| เคยเป็น: (.+)$/); return m ? m[1].split(/,\s*/).filter(Boolean) : []; };
 const dtText = t => { const m = String(t || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/); return m ? thDay(m[1]) + ' ' + m[2] : String(t || ''); };
 function paintApprovals(play){
   const d = A.data || {}, R = d.requests || [], P = d.devicesPending || [], ACT = d.devicesActive || [], REC = d.recent || [];
@@ -2205,7 +2216,9 @@ function paintApprovals(play){
   const devCard = x => `<div class="card apcard">
       <div class="who">${h(x.name)}<\/div>
       <div class="meta">ขอใช้เครื่องใหม่: <b>${h(uaShort(x.ua))}<\/b><br>ลงทะเบียนเมื่อ ${h(dtText(x.at))}<\/div>
-      ${x.others ? `<div class="warnline">มีเครื่องที่ใช้อยู่ ${x.others} เครื่อง — อนุมัติแล้วเครื่องเดิมจะใช้ไม่ได้<\/div>` : ''}
+      ${uaPrev(x.ua).length ? `<div class="warnline">มือถือเครื่องนี้เคยลงทะเบียนเป็นชื่อ: <b>${h(uaPrev(x.ua).join(', '))}<\/b><\/div>` : ''}
+      ${ACT.filter(a => a.name === x.name).map(a => `<div class="olddev"><span>เครื่องเดิมของ <b>${h(a.name)}<\/b><\/span><b>${h(uaShort(a.ua))}<\/b><span>ลงทะเบียน ${h(dtText(a.at))} · ใช้ล่าสุด ${h(dtText(a.used)) || '–'}<\/span>${uaPrev(a.ua).length ? `<span class="warn">เครื่องเดิมนี้เคยเป็นชื่อ: ${h(uaPrev(a.ua).join(', '))}<\/span>` : ''}<\/div>`).join('')}
+      ${x.others ? `<div class="warnline">อนุมัติแล้วเครื่องเดิมจะใช้ไม่ได้<\/div>` : ''}
       <div class="acts"><button class="btn primary" data-adv="${h(x.id)}|approve">อนุมัติ${x.others ? ' (แทนเครื่องเดิม)' : ''}<\/button><button class="btn" data-adv="${h(x.id)}|reject">ไม่อนุมัติ<\/button><\/div><\/div>`;
   $('#aBody').innerHTML =
     (d.checkinReady === false ? '<div class="card aempty">ยังไม่มีข้อมูลจากแอปลงเวลา — แท็บ "เครื่องลงเวลา" และ "คำขอลงย้อนหลัง" จะถูกสร้างเมื่อพนักงานใช้แอปลงเวลาเวอร์ชันใหม่ครั้งแรก<\/div>' : '') +
