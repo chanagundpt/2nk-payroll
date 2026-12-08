@@ -2,6 +2,7 @@
  * อนุมัติคำขอจากแอปลงเวลา (วางเป็นไฟล์ใหม่ชื่อ "Approve" ในโปรเจ็กต์ Apps Script ของแอปคิดเงิน)
  * - คำขอลงเวลาเข้างานย้อนหลัง (แท็บ "คำขอลงย้อนหลัง") → อนุมัติแล้วจึงลงชีต "บันทึกเวลา"
  * - การเปลี่ยนเครื่องลงเวลา (แท็บ "เครื่องลงเวลา") → อนุมัติ / ไม่อนุมัติ / ยกเลิกเครื่อง
+ *   เครื่องที่รออนุมัติลงเวลาได้ (แอปลงเวลาจดไว้ในคอลัมน์ H): อนุมัติ = ล้างสี/หมายเหตุ · ไม่อนุมัติ = ลบเวลานั้น (คืนเวลาเดิมถ้ามี)
  * แอปลงเวลาเป็นคนสร้างสองแท็บนี้ ไฟล์นี้อ่านและแก้เฉพาะคอลัมน์สถานะ ไม่ใช้รหัสลับของเครื่อง
  * ใช้ ss_(), SHEET_TIME, readRows_(), trySync_() จาก Code.gs · เรียกผ่าน doPost ใน Api.gs (ต้องมีรหัสผ่าน)
  */
@@ -9,6 +10,7 @@ const REQ_SHEET_ = 'คำขอลงย้อนหลัง';
 const DEV_SHEET_ = 'เครื่องลงเวลา';
 const BACK_COLOR_ = '#fff2cc'; // สีเดียวกับที่แอปลงเวลาใช้ระบายช่องเวลาเข้าที่ลงย้อนหลัง
 const NOTE_COL_ = 7;           // คอลัมน์ G "หมายเหตุ"
+const PENDING_NOTE_ = 'ลงจากเครื่องรออนุมัติ'; // ข้อความเดียวกับที่แอปลงเวลาเขียนในหมายเหตุ
 
 function nowText_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss'); }
 function hhmm_(t) {
@@ -29,10 +31,43 @@ function readReq_() {
 function readDev_() {
   const sh = ss_().getSheetByName(DEV_SHEET_);
   if (!sh || sh.getLastRow() < 2) return { sh: sh, rows: [] };
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getDisplayValues().map((r, i) => ({
-    row: i + 2, id: String(r[0]).slice(0, 16), name: r[1], status: r[2], at: r[3], decided: r[4], ua: r[5], used: r[6],
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getDisplayValues().map((r, i) => ({
+    row: i + 2, id: String(r[0]).slice(0, 16), name: r[1], status: r[2], at: r[3], decided: r[4], ua: r[5], used: r[6], logs: parseLogs_(r[7]),
   }));
   return { sh: sh, rows: rows };
+}
+
+/** คอลัมน์ H ของแท็บเครื่อง: "วันที่|เข้า/ออก|เวลาใหม่|เวลาเดิม;…" */
+function parseLogs_(t) {
+  return String(t || '').split(';').map(x => x.split('|')).filter(x => x.length >= 3 && x[0])
+    .map(x => ({ date: normDate_(x[0]) || x[0], kind: x[1], time: x[2], old: x[3] || '' }));
+}
+
+/** ตัดสินเวลาที่เครื่องลงไว้ระหว่างรอ: keep = เก็บไว้ (ล้างสี + หมายเหตุ) / ไม่ keep = ลบ (คืนเวลาเดิม) */
+function settleLogs_(d, keep) {
+  if (!d.logs.length) return [];
+  const sheet = ss_().getSheetByName(SHEET_TIME), done = [];
+  if (!sheet) return done;
+  const rows = readRows_();
+  d.logs.forEach(g => {
+    const r = rows.filter(x => x.date === g.date && x.name === d.name)[0];
+    if (!r) return;
+    const col = g.kind === 'เข้า' ? 3 : 4;
+    // แถวของวันนั้นอาจมีหลายแถว (ซ้ำ) — หาแถวที่ช่องนั้นยังเป็นเวลาที่เครื่องนี้ลงไว้
+    const at = (r.rows || [r.row]).filter(n => minOf_(sheet.getRange(n, col).getDisplayValue()) === minOf_(g.time))[0];
+    const label = (g.kind === 'เข้า' ? 'เข้า ' : 'ออก ') + g.time;
+    if (at) {
+      sheet.getRange(at, col).setBackground(null);
+      if (!keep) sheet.getRange(at, col).setValue(g.old || '');
+    }
+    const n = at || r.row, nc = sheet.getRange(n, NOTE_COL_);
+    const parts = String(nc.getDisplayValue()).split(' | ').filter(p => p && p.indexOf(PENDING_NOTE_ + ': ' + label) < 0);
+    if (!keep && at) parts.push('ลบเวลา' + label + ' น. (เครื่องไม่ได้รับอนุมัติ)');
+    nc.setValue(parts.join(' | '));
+    done.push(g.date + ' ' + label + (at ? '' : ' (เวลาในชีตเปลี่ยนไปแล้ว ไม่ได้แตะ)'));
+  });
+  trySync_();
+  return done;
 }
 
 /** รายการที่รอหัวหน้า + ประวัติล่าสุด (หน้า "อนุมัติ" ในแอปคิดเงิน) */
@@ -116,20 +151,24 @@ function decideDevice_(args) {
     if (!d) throw new Error('ไม่พบเครื่องนี้');
     const stamp = nowText_();
     const set = (x, status, note) => D.sh.getRange(x.row, 3, 1, 3).setValues([[status, x.at, stamp + (note ? ' (' + note + ')' : '')]]);
+    let settled = [];
     if (action === 'approve') {
       if (d.status !== 'รออนุมัติ') throw new Error('เครื่องนี้ไม่ได้รออนุมัติ (' + d.status + ')');
       D.rows.filter(x => x.name === d.name && x.status === 'ใช้งาน').forEach(x => set(x, 'ยกเลิก', 'เปลี่ยนเป็นเครื่องใหม่'));
       set(d, 'ใช้งาน', 'อนุมัติ');
+      settled = settleLogs_(d, true);
     } else if (action === 'reject') {
       if (d.status !== 'รออนุมัติ') throw new Error('เครื่องนี้ไม่ได้รออนุมัติ (' + d.status + ')');
       set(d, 'ยกเลิก', 'ไม่อนุมัติ');
+      settled = settleLogs_(d, false);
     } else if (action === 'revoke') {
       if (d.status !== 'ใช้งาน') throw new Error('เครื่องนี้ไม่ได้ใช้งานอยู่ (' + d.status + ')');
       set(d, 'ยกเลิก', 'หัวหน้ายกเลิก');
     } else {
       throw new Error('คำสั่งไม่ถูกต้อง');
     }
-    return { done: action, approvals: approvals_() };
+    if (d.logs.length) D.sh.getRange(d.row, 8).setValue(settled.length ? (action === 'approve' ? 'เก็บไว้: ' : 'ลบแล้ว: ') + settled.join(', ') : '');
+    return { done: action, settled: settled, dates: d.logs.map(g => g.date), approvals: approvals_() };
   } finally {
     lock.releaseLock();
   }
