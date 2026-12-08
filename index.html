@@ -631,8 +631,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-05.4'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-05T23:00:40+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-08.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-08T14:23:53+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1882,7 +1882,8 @@ function openBank(name){
 function parseStaffPaste(text){
   const inSheet = {}; (S.names || []).forEach(n => inSheet[normName(n)] = n);
   return text.split(/\r?\n/).map(line => {
-    const cells = line.split('\t').map(s => s.trim());
+    let cells = line.split('\t').map(s => s.trim());
+    if(cells.length < 2){ const m = /^(.*\))\s+(.+)$/.exec(line.trim()); if(m) cells = [m[1].trim(), m[2].trim()]; } // วางจากแชต/โน้ต: "ชื่อ (เล่น) SCB 1234567890" (แท็บกลายเป็นช่องว่าง)
     while(cells.length && (cells[0] === '' || /^\d+$/.test(cells[0]))) cells.shift(); // ตัดช่องลำดับ
     const name = cells[0] || '', bank = cells[1] || '';
     if(!/[ก-๙A-Za-z]/.test(name) || /^(รายชื่อ|ชื่อ|ลำดับ)$/.test(name) || /^รายจ่าย/.test(name)) return null;
