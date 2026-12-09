@@ -633,8 +633,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-09.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-09T01:03:20+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-09.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-09T11:14:07+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -683,13 +683,33 @@ async function post(body){
   try{ return await res.json(); }
   catch(e){ throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง: ตรวจว่าวางไฟล์ Api ใน Apps Script และ Deploy เป็น "ทุกคน" แล้ว'); }
 }
+/* ---------- รายงานความช้า/ผิดพลาดกลับไปที่ชีต "บันทึกระบบ (แอปคิดเงิน)" — ไว้ตรวจย้อนหลังเวลาแอปค้าง ----------
+   คำสั่งที่ใช้เวลา > 8 วิ หรือเชื่อมต่อไม่ได้ → เก็บไว้ในเครื่องก่อน แล้วส่งไปพร้อมคำสั่งถัดไปที่สำเร็จ */
+const SLOW_LS = 'payroll.slowlog';
+const slowGet = () => { try{ return JSON.parse(localStorage.getItem(SLOW_LS) || '[]'); }catch(e){ return []; } };
+const slowSet = a => { try{ localStorage.setItem(SLOW_LS, JSON.stringify(a.slice(-30))); }catch(e){} };
+function slowNote(fn, ms, err){
+  const ua = navigator.userAgent, dev = (ua.match(/iPhone|iPad|Android|Windows|Macintosh/) || ['อื่นๆ'])[0] + ((ua.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.') ? ' iOS ' + ua.match(/OS (\d+)_(\d+)/).slice(1).join('.') : '');
+  slowSet(slowGet().concat({at: new Date().toISOString(), fn, ms: Math.round(ms), err: err || '', v: PAGE_VERSION, ua: dev + (matchMedia('(display-mode: standalone)').matches ? ' · แอปหน้าจอโฮม' : '') + (document.hidden ? ' · พื้นหลัง' : '')}));
+}
+let SLOW_SENDING = false;
+function slowFlush(key){
+  const items = slowGet(); if(!items.length || SLOW_SENDING) return;
+  SLOW_SENDING = true;
+  post({fn: 'clientLog', args: {items}, key}).then(j => { if(j && j.ok) slowSet(slowGet().slice(items.length)); }).catch(() => {}).finally(() => { SLOW_SENDING = false; });
+}
 let LOGIN = null;
 async function remoteCall(fn, args){
   for(let i = 0; i < 5; i++){
     let key = getKey();
     if(!key){ await needLogin(); key = getKey(); }
-    const j = await post({fn, args, key});
-    if(j.ok) return j.result;
+    const t0 = performance.now();
+    let j;
+    try{ j = await post({fn, args, key}); }
+    catch(e){ slowNote(fn, performance.now() - t0, e.message); throw e; }
+    const ms = performance.now() - t0;
+    if(ms > 8000 || (!j.ok && !j.auth)) slowNote(fn, ms, j.ok ? '' : j.error);
+    if(j.ok){ slowFlush(key); return j.result; }
     if(!j.auth) throw new Error(j.error || 'ผิดพลาด');
     setKey(''); await needLogin(j.error);
   }
@@ -906,6 +926,7 @@ async function boot(){
   }, 1000);
   try{
     const b = await call('bootstrap');
+    if(performance.now() > 12000) slowNote('เปิดแอป (รวม)', performance.now(), 'เปิดแอปจนข้อมูลขึ้นนาน');
     clearInterval(slow);
     S.settings = b.settings; S.dates = b.dates; S.today = b.today; S.version = b.version; S.names = b.names || []; S.cache = {};
     S.staff = b.staff || {regular: [], extra: []}; S.staffApi = !!b.staff; // เซิร์ฟเวอร์เก่า (ก่อน 11-10.1) ไม่มีรายชื่อกลุ่ม
