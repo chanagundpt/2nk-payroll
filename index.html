@@ -698,8 +698,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.6'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T20:01:02+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.7'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T20:09:58+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1003,7 +1003,8 @@ async function boot(){
     await go(want, true);
     // กด ⟳ ขณะอยู่แท็บอื่น: โหลดแท็บนั้นใหม่ด้วย (ข้อมูลเดิมถูกล้างแล้ว — เวลาที่แก้ในชีตจะขึ้นทันที)
     if(!$('#viewPay').hidden){ fxArm('pay'); renderPay(); }
-    if(!$('#viewPerson').hidden) renderPerson();
+    if(!$('#viewPerson').hidden){ if(FX.restore) initPerson(); renderPerson(); }
+    if(FX.restore){ fxArm(FX.restore, true); FX.restore = ''; }
     call('sync').then(showSync, fail); // เขียนชีตเบื้องหลัง ไม่ต้องรอ
     loadApprovals(true);
   }catch(e){ clearInterval(slow); $('#sub').textContent = 'โหลดไม่สำเร็จ: ' + (e && e.message || e); fail(e); }
@@ -1215,11 +1216,13 @@ function calcHtml(r, c){
     <div class="sum"><span>สุทธิ<\/span><span>${baht(c.net)} บาท<\/span><\/div><\/div>`;
 }
 
-function openPerson(name){
-  const d = S.cache[S.date]; const r = d.rows.find(x => x.name === name); if(!r) return;
+/** date = วันที่ (ค่าเริ่มต้น = วันที่ที่เปิดในหน้ารายวัน) · onSaved = เรียกหลังบันทึก (หน้าอื่นใช้รีเฟรชตัวเอง) */
+function openPerson(name, date, onSaved){
+  date = date || S.date;
+  const d = S.cache[date]; const r = d.rows.find(x => x.name === name); if(!r) return;
   const a = Object.assign({noLunch:false, breakMin:0, breakSet:false, deduct:0, note:'', absent:[]}, d.adj[name]);
   const manual = a.breakSet || a.breakMin > 0;
-  const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(S.date, true))} · เข้า ${h(r.in) || '–'} ออก ${h(r.out) || '–'} <span class="hint">(แถว ${r.row} ในชีต)<\/span><\/div>
+  const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(date, true))} · เข้า ${h(r.in) || '–'} ออก ${h(r.out) || '–'} <span class="hint">(แถว ${r.row} ในชีต)<\/span><\/div>
     <div class="row"><label for="fBreak"><b>พักเพิ่ม<\/b> นอกจากพักเที่ยง (นาที)<\/label><input type="number" id="fBreak" min="0" max="600" step="5" value="${manual ? a.breakMin : ''}" placeholder="อัตโนมัติ"><\/div>
     <div class="qchips"><button type="button" class="chip" data-b="auto">อัตโนมัติ<\/button>${BREAK_CHOICES.map(n => `<button type="button" class="chip" data-b="${n}">${n ? n + ' น.' + (n === BREAK_STANDARD ? ' (มาตรฐาน)' : '') : 'ไม่พัก'}<\/button>`).join('')}<\/div>
     <div class="hint" id="fBreakHint"><\/div>
@@ -1231,7 +1234,7 @@ function openPerson(name){
     ${r.note ? `<div class="hint" style="margin-top:8px">หมายเหตุในชีต: ${h(r.note)}<\/div>` : ''}
     <div id="fCalc"><\/div>
     <div class="foot"><button class="btn" id="fSum" style="margin-right:auto">👤 สรุปของคนนี้<\/button><button class="btn" data-x>ยกเลิก<\/button><button class="btn primary" id="fSave">บันทึก<\/button><\/div>`);
-  $('#fSum', m.el).onclick = () => { m.close(); openPersonSummary(name); };
+  $('#fSum', m.el).onclick = () => { document.querySelectorAll('.ov').forEach(o => o.remove()); closeTm(); openPersonSummary(name); };
   // ช่องพักเพิ่มว่าง = อัตโนมัติ (ตามกฎออกงานตั้งแต่ autoBreakAfter), ใส่ตัวเลข (รวม 0) = กำหนดเอง
   const cur = () => { const raw = $('#fBreak', m.el).value.trim();
     return { noLunch: $('#fNoLunch', m.el).checked, breakSet: raw !== '', breakMin: raw === '' ? 0 : Math.round(Number(raw) || 0),
@@ -1271,8 +1274,8 @@ function openPerson(name){
     if(v.absent.some(x => x.from === x.to)){ toast('ขาดงาน: เวลาเริ่มกับเวลาสิ้นสุดต้องไม่เท่ากัน'); return; }
     $('#fSave', m.el).disabled = true;
     try{
-      const res = await call('saveAdjust', Object.assign({date:S.date, name}, v));
-      d.adj = res.adj; m.close(); fxDisarm('day'); render(); toast('บันทึกแล้ว'); showSync(res.sync);
+      const res = await call('saveAdjust', Object.assign({date, name}, v));
+      d.adj = res.adj; m.close(); if(date === S.date){ fxDisarm('day'); render(); } toast('บันทึกแล้ว'); showSync(res.sync); if(onSaved) onSaved();
     }catch(e){ $('#fSave', m.el).disabled = false; fail(e); }
   };
 }
@@ -1533,6 +1536,7 @@ function showView(v){
   movePill();
   if(fxOn() && S.view && S.view !== v){ const ph = $('#phead'); ph.classList.remove('fx-head'); void ph.offsetWidth; ph.classList.add('fx-head'); }
   S.view = v;
+  try{ localStorage.setItem('payroll.view', v); }catch(e){} // รีเฟรช/เปิดใหม่ → กลับมาหน้าเดิม
   $('#viewDay').hidden = v !== 'day';
   $('#viewPerson').hidden = v !== 'person';
   $('#viewPay').hidden = v !== 'pay';
@@ -1891,18 +1895,19 @@ function openPayDetail(name, focusDate){
     if(!c.ok) ch.push(`<span class="tag bad">${h(c.problem)}<\/span>`);
     if(r.back) ch.push('<span class="tag back">ลงย้อนหลัง<\/span>');
     const nt = [a.note, r.note].filter(Boolean).map(h).join(' · ');
-    return `<div class="pdday${d === focusDate ? ' hi' : ''}" data-pdd="${d}" title="กดเพื่อเปิดวันนี้ในหน้ารายวัน (แก้พัก/ขาดงานได้)">
+    return `<div class="pdday${d === focusDate ? ' hi' : ''}" data-pdd="${d}" title="กดเพื่อดู/แก้รายละเอียดวันนี้">
       <div class="t"><b>${h(thDay(d))}<\/b><span class="net">${c.ok ? baht(c.net) + ' ฿' : '<span class="muted">–<\/span>'}<\/span><\/div>
       <div class="io">${io}<\/div><div class="ch">${ch.join('')}<\/div>${nt ? `<div class="nt">หมายเหตุ: ${nt}<\/div>` : ''}<\/div>`; };
   const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(Y.from, true))} – ${h(thDay(Y.to, true))}${x.cells && items.length && items[0].r.name !== name ? ` · ในชีตชื่อ "${h(items[0].r.name)}"` : ''}<\/div>
     <div class="pdsum"><span>มาทำงาน <b>${items.length} วัน<\/b><\/span>${T.lateDays ? `<span>สาย <b>${T.lateDays} ครั้ง<\/b> · ${T.late} น.<\/span>` : ''}<span>พักเที่ยงรวม <b>${lunch} น.<\/b><\/span>${brk ? `<span>พักเพิ่มรวม <b>${brk} น.<\/b><\/span>` : ''}${T.absDays ? `<span>ขาดงาน <b>${T.absDays} วัน<\/b> · ${T.absent} น.<\/span>` : ''}${T.ot ? `<span>OT <b>${hmStr(T.ot)}<\/b><\/span>` : ''}<span>รวม <b>${baht(x.total)} บาท<\/b><\/span><\/div>
     <div class="pdlist">${items.length ? items.map(day).join('') : '<div class="empty">ไม่มีการลงเวลาในช่วงนี้<\/div>'}<\/div>
-    <div class="foot"><span class="hint" style="margin-right:auto;align-self:center">กดที่วันเพื่อแก้ในหน้ารายวัน<\/span><button class="btn" data-x>ปิด<\/button><\/div>`);
+    <div class="foot"><span class="hint" style="margin-right:auto;align-self:center">กดที่วันเพื่อดูรายละเอียด / แก้พัก ขาดงาน<\/span><button class="btn" data-x>ปิด<\/button><\/div>`);
   m.el.querySelector('.modal').classList.add('pd');
   m.el.querySelectorAll('.pdday').forEach((el, i) => el.style.animationDelay = Math.min(i, 10) * 55 + 'ms');
   const hi = m.el.querySelector('.pdday.hi'); if(hi) requestAnimationFrame(() => hi.scrollIntoView({block: 'center'}));
   m.el.querySelector('.pdlist').addEventListener('click', e => { const el = e.target.closest('[data-pdd]'); if(!el) return;
-    const it = items.find(v => v.d === el.dataset.pdd); m.close(); showView('day'); go(el.dataset.pdd).then(() => openPerson(it.r.name)); });
+    const it = items.find(v => v.d === el.dataset.pdd); if(!it) return;
+    openPerson(it.r.name, it.d, () => { m.close(); fxDisarm('pay'); paintPay(); openPayDetail(name, it.d); }); }); // แก้แล้ว → สรุปจ่ายเงิน + หน้าต่างนี้อัปเดตตาม
 }
 
 function initPay(){
@@ -2343,7 +2348,8 @@ $('#pQuick').onclick = e => { const b = e.target.closest('[data-f]'); if(!b) ret
 $('#pXls').onclick = () => exportDays($('#pFrom').value, $('#pTo').value, $('#pName').value);
 $('#pTable').addEventListener('click', e => {
   const tr = e.target.closest('tbody tr'); if(!tr) return;
-  if(tr.dataset.pd){ showView('day'); go(tr.dataset.pd).then(() => openPerson(tr.dataset.pn)); } // วันนั้นในหน้ารายวัน + เปิดรายละเอียด
+  if(tr.dataset.pd){ const dd = tr.dataset.pd, pn = tr.dataset.pn; // เปิดรายละเอียดวันนั้นเป็นหน้าต่าง (อยู่หน้าเดิม)
+    (S.cache[dd] ? Promise.resolve() : loadDay(dd)).then(() => openPerson(pn, dd, () => { fxDisarm('person'); renderPerson(); }), fail); }
   else { $('#pName').value = tr.dataset.pn; renderPerson(); }                                  // ทุกคน → เจาะดูคนนี้
 });
 
@@ -2567,6 +2573,20 @@ movePill();
 if(MODE === 'demo') $('#demo').hidden = false;
 if(MODE === 'remote'){ const f = $('.side-foot'); f.insertAdjacentHTML('beforeend', '<br><a id="btnLogout">ออกจากระบบ<\/a>'); $('#btnLogout').onclick = logout; }
 /** กฎคิดเงินอยู่ใน Calc.gs บนเซิร์ฟเวอร์ (ชุดเดียวกับที่ใช้เขียนชีต "คิดเงิน") → โหลดมาใช้ในหน้าเว็บก่อนเริ่ม */
+/** เปิดแอป: แสดงหน้าที่ใช้ล่าสุดทันที (ยังไม่วาดข้อมูล) — boot() โหลดข้อมูลของหน้านั้นต่อเอง */
+function restoreView(){
+  let v = ''; try{ v = localStorage.getItem('payroll.view') || ''; }catch(e){}
+  if(!PAGES[v] || v === 'day') return;
+  document.querySelectorAll('#nav .tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  const P = PAGES[v]; $('#pageTitle').textContent = P[0]; $('#pageSub').textContent = P[1]; $('#crumbNow').textContent = P[2];
+  S.view = v; FX.restore = v;
+  ['day', 'person', 'pay', 'approve'].forEach(k => $({day: '#viewDay', person: '#viewPerson', pay: '#viewPay', approve: '#viewApprove'}[k]).hidden = k !== v);
+  if(v === 'pay') $('#yBody').innerHTML = '<div class="card empty">กำลังโหลด…<\/div>';
+  if(v === 'approve') $('#aBody').innerHTML = '<div class="card empty">กำลังโหลด…<\/div>';
+  movePill();
+}
+restoreView();
+
 async function start(){
   if(typeof CALC === 'undefined' && MODE === 'remote'){
     try{ const src = await call('calc'); const sc = document.createElement('script'); sc.text = src; document.head.appendChild(sc); }
