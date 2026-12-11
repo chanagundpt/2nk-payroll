@@ -1596,7 +1596,10 @@ function payData(days){
     const row = hit ? out[hit.g][hit.i] : (noneBy[r.name] || (noneBy[r.name] = out.none[out.none.push(mk({name: r.name, bank: ''})) - 1]));
     // วันนี้ยังไม่ลงเวลาออก = ยังทำงานอยู่ ไม่ใช่ข้อมูลผิด
     const pending = !c.ok && d === S.today && r.in && !r.out;
-    row.cells[d] = {net: c.net, bad: c.ok || pending ? '' : c.problem, pending, in: r.in};
+    // ชื่อในชีตสะกดต่างกัน 2 แบบแต่เป็นคนเดียวกันในรายชื่อ และลงเวลาวันเดียวกันทั้งคู่ → รวมยอดในช่องวันนั้น (ไม่ทับ) ให้ช่องรายวันรวมกันเท่ายอดรวม
+    const prev = row.cells[d], bad = c.ok || pending ? '' : c.problem;
+    row.cells[d] = prev ? {net: CALC.money(prev.net + c.net), bad: prev.bad || bad, pending: prev.pending || pending, in: prev.in || r.in}
+      : {net: c.net, bad, pending, in: r.in};
     row.total = CALC.money(row.total + c.net);
     if(!c.ok && !pending) row.notes.push(thDay(d) + ' ' + c.problem);
   }));
