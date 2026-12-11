@@ -698,8 +698,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.7'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T20:09:58+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.8'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T20:16:43+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1193,7 +1193,7 @@ function modal(html){
   ov.innerHTML = `<div class="modal card">${html}<\/div>`;
   document.body.appendChild(ov);
   const close = () => { closeTm(); ov.remove(); };
-  ov.addEventListener('mousedown', e => { if(e.target === ov) close(); });
+  // ไม่ปิดเมื่อคลิกที่ว่าง (กันเผลอปิดแล้วข้อมูลที่กรอกหาย) — ปิดด้วยปุ่มปิด/ยกเลิก หรือ Esc เท่านั้น
   ov.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
   return { el: ov, close };
 }
