@@ -1216,6 +1216,11 @@ function openSettings(){
       start: $('#sStart', m.el).value, grace: $('#sGrace', m.el).value,
       lunchStart: $('#sL1', m.el).value, lunchEnd: $('#sL2', m.el).value,
       autoBreakAfter: $('#sAbAt', m.el).value || '20:00', autoBreakMin: Math.round(+$('#sAbMin', m.el).value || 0), autoBreakFrom: $('#sAbFrom', m.el).value, people: {} };
+    // ช่องว่าง/ไม่ใช่ตัวเลข ถูกอ่านเป็น 0 → ค่าแรงทุกวัน (รวมวันที่ผ่านมา) กลายเป็น 0 บาท จึงไม่ให้บันทึก
+    const blank = q => $(q, m.el).value.trim() === '';
+    if(blank('#sRate') || !(v.rate > 0) || !isFinite(v.rate)){ toast('ใส่ค่าจ้าง/ชั่วโมงให้มากกว่า 0'); return; }
+    if(blank('#sMul') || !(v.otMultiplier >= 0) || !isFinite(v.otMultiplier)){ toast('ใส่ตัวคูณ OT ให้ถูกต้อง'); return; }
+    if(blank('#sStd') || !(v.stdHours > 0) || v.stdHours > 24){ toast('ชั่วโมงทำงานก่อนเริ่ม OT ต้องมากกว่า 0 และไม่เกิน 24'); return; }
     if(v.autoBreakMin < 0 || v.autoBreakMin > 600){ toast('พักอัตโนมัติต้องอยู่ระหว่าง 0–600 นาที'); return; }
     for(const row of m.el.querySelectorAll('.prow')){
       const name = $('.pName', row).value.trim(), end = $('.pEnd', row).value, wage = +$('.pWage', row).value;
