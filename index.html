@@ -1914,7 +1914,9 @@ function parseStaffPaste(text){
     let cells = line.split('\t').map(s => s.trim());
     if(cells.length < 2){ const m = /^(.*\))\s+(.+)$/.exec(line.trim()); if(m) cells = [m[1].trim(), m[2].trim()]; } // วางจากแชต/โน้ต: "ชื่อ (เล่น) SCB 1234567890" (แท็บกลายเป็นช่องว่าง)
     while(cells.length && (cells[0] === '' || /^\d+$/.test(cells[0]))) cells.shift(); // ตัดช่องลำดับ
-    const name = cells[0] || '', bank = cells[1] || '';
+    const name = cells[0] || ''; let bank = cells[1] || '';
+    // ไฟล์ Excel / ปุ่มคัดลอกของแอปนี้แยก "บัญชีธนาคาร" กับ "เลขบัญชี" เป็น 2 ช่อง → รวมกลับ (เลขบัญชี = ตัวเลขล้วน 9 หลักขึ้นไป ไม่มีจุลภาค/ทศนิยม จึงไม่ปนกับยอดเงิน)
+    if(bank && !/\d/.test(bank) && /^\d[\d\s-]*$/.test(cells[2] || '') && cells[2].replace(/\D/g, '').length >= 9) bank = joinBank(bank, cells[2]);
     if(!/[ก-๙A-Za-z]/.test(name) || /^(รายชื่อ|ชื่อ|ลำดับ)$/.test(name) || /^รายจ่าย/.test(name)) return null;
     return { name: inSheet[normName(name)] || name, bank: /^(-|[\d,]+(\.\d+)?)$/.test(bank) ? '' : bank }; // ช่องที่เป็นยอดเงินไม่ใช่บัญชี
   }).filter(Boolean);
