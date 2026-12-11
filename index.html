@@ -928,7 +928,7 @@ async function boot(){
   }, 1000);
   try{
     const b = await call('bootstrap');
-    if(performance.now() > 12000) slowNote('เปิดแอป (รวม)', performance.now(), 'เปิดแอปจนข้อมูลขึ้นนาน');
+    if(!FX.booted && performance.now() > 12000) slowNote('เปิดแอป (รวม)', performance.now(), 'เปิดแอปจนข้อมูลขึ้นนาน');
     clearInterval(slow);
     S.settings = b.settings; S.dates = b.dates; S.today = b.today; S.version = b.version; S.names = b.names || []; S.cache = {};
     S.staff = b.staff || {regular: [], extra: []}; S.staffApi = !!b.staff; // เซิร์ฟเวอร์เก่า (ก่อน 11-10.1) ไม่มีรายชื่อกลุ่ม
@@ -1100,7 +1100,8 @@ function calcHtml(r, c){
 }
 
 function openPerson(name){
-  const d = S.cache[S.date]; const r = d.rows.find(x => x.name === name); if(!r) return;
+  const d = S.cache[S.date]; if(!d) return; // วันนั้นโหลดไม่สำเร็จ
+  const r = d.rows.find(x => x.name === name); if(!r) return;
   const a = Object.assign({noLunch:false, breakMin:0, breakSet:false, deduct:0, note:''}, d.adj[name]);
   const manual = a.breakSet || a.breakMin > 0;
   const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(S.date, true))} · เข้า ${h(r.in) || '–'} ออก ${h(r.out) || '–'} <span class="hint">(แถว ${r.row} ในชีต)<\/span><\/div>
@@ -1443,10 +1444,10 @@ function setRange(fromQ, toQ, from, to){ $(fromQ).value = from; $(toQ).value = t
 
 function initPerson(){
   const sel = $('#pName');
-  if(!sel.options.length || sel.dataset.n !== String(S.names.length)){
+  if(!sel.options.length || sel.dataset.n !== S.names.join('\n')){ // เทียบทั้งรายชื่อ (แก้ชื่อในชีตแล้วจำนวนคนเท่าเดิม ก็ต้องวาดตัวเลือกใหม่)
     const cur = sel.value;
     sel.innerHTML = '<option value="">ทุกคน (สรุปรวมรายคน)<\/option>' + S.names.map(n => `<option value="${h(n)}">${h(n)}<\/option>`).join('');
-    sel.dataset.n = String(S.names.length);
+    sel.dataset.n = S.names.join('\n');
     sel.value = cur;
   }
   if(document.activeElement !== $('#pSearch')) $('#pSearch').value = sel.value;
