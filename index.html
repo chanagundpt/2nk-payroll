@@ -633,8 +633,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-09.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-09T11:14:07+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T14:34:53+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -919,6 +919,15 @@ try{
 /* ================= สถานะ ================= */
 const S = { settings:null, dates:[], today:'', date:'', cache:{}, version:'' };
 
+/* เปิดแอปค้างไว้ข้ามคืน (แอปบนหน้าจอโฮมไม่โหลดใหม่เอง): "วันนี้" และข้อมูลที่โหลดไว้เป็นของเมื่อวาน
+   → กลับมาเปิดแอปในวันใหม่ (เวลาไทย) ให้โหลดใหม่เหมือนกด ⟳ · ไม่ทำขณะมีหน้าต่างกรอกข้อมูลเปิดอยู่ */
+let BOOT_DAY = '';
+const bkkDay = () => { try{ return new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Bangkok'}); }catch(e){ return fmtD(new Date()); } };
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden || !BOOT_DAY || BOOT_DAY === bkkDay() || document.querySelector('.ov, .login')) return;
+  BOOT_DAY = bkkDay(); boot();
+});
+
 async function boot(){
   const t0 = Date.now();
   $('#sub').textContent = 'กำลังโหลด…';
@@ -928,6 +937,7 @@ async function boot(){
   }, 1000);
   try{
     const b = await call('bootstrap');
+    BOOT_DAY = bkkDay();
     if(!FX.booted && performance.now() > 12000) slowNote('เปิดแอป (รวม)', performance.now(), 'เปิดแอปจนข้อมูลขึ้นนาน');
     clearInterval(slow);
     S.settings = b.settings; S.dates = b.dates; S.today = b.today; S.version = b.version; S.names = b.names || []; S.cache = {};
