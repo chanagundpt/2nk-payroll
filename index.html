@@ -1278,6 +1278,8 @@ async function loadRange(from, to){
   const byDate = {};
   r.rows.forEach(x => (byDate[x.date] = byDate[x.date] || []).push(x));
   Object.keys(byDate).forEach(d => S.cache[d] = { rows: byDate[d], adj: r.adj[d] || {} });
+  // วันในช่วงนี้ที่เคยโหลดไว้ แต่ตอนนี้ในชีตไม่มีแถวแล้ว (ถูกลบ) → ล้างของเก่า ไม่งั้น Excel ช่วงวันที่จะยังรวมวันนั้น
+  Object.keys(S.cache).forEach(d => { if(d >= from && d <= to && !byDate[d]) S.cache[d] = { rows: [], adj: (r.adj && r.adj[d]) || {} }; });
   return Object.keys(byDate).sort();
 }
 
