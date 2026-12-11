@@ -350,6 +350,28 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .ytbl .bank:hover{color:var(--ink);text-decoration:underline}
 .ytbl .bank.none{color:var(--ink2);font-size:12.5px}
 .ytbl td.zero{color:var(--muted)}
+.ytbl td[data-who]{cursor:pointer}
+.ytbl .who{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;transition:text-decoration-color .3s ease}
+.ytbl td[data-who]:hover .who{text-decoration-color:var(--ink2)}
+.ytbl td.ycell[data-who]:hover{background:var(--accent-soft)}
+.modal.pd{max-width:600px}
+.pdsum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pdsum span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--ink2)}
+.pdsum b{color:var(--ink);font-weight:600}
+.pdlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pdday{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .3s ease}
+.pdday:hover{border-color:var(--line2)}
+.pdday.hi{border-color:var(--ink2);background:var(--accent-soft)}
+.pdday .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pdday .t b{font-weight:600}
+.pdday .t .net{font-weight:600;font-variant-numeric:tabular-nums}
+.pdday .io{font-size:15px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.pdday .io .raw{margin-left:6px}
+.pdday .io .arrow{color:var(--muted);margin:0 6px}
+.pdday .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pdday .ch .tag{margin:0}
+.pdday .nt{font-size:12.5px;color:var(--muted);margin-top:6px}
+@media (prefers-reduced-motion: no-preference){ .pdday{animation:fx-rise .6s cubic-bezier(.22,1,.36,1) backwards} }
 .ytbl td.bad{color:var(--warn)}
 .ytbl tfoot td,.ytbl td.tot{font-weight:600}
 .ytbl th.stick,.ytbl td.stick{position:sticky;left:0;background:var(--card);z-index:1}
@@ -676,8 +698,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.5'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T18:10:00+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.6'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T20:01:02+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1758,7 +1780,7 @@ function payData(days){
     const row = hit ? out[hit.g][hit.i] : (noneBy[r.name] || (noneBy[r.name] = out.none[out.none.push(mk({name: r.name, bank: ''})) - 1]));
     // วันนี้ยังไม่ลงเวลาออก = ยังทำงานอยู่ ไม่ใช่ข้อมูลผิด
     const pending = !c.ok && d === S.today && r.in && !r.out;
-    row.cells[d] = {net: c.net, bad: c.ok || pending ? '' : c.problem, pending, in: r.in};
+    row.cells[d] = {net: c.net, bad: c.ok || pending ? '' : c.problem, pending, in: r.in, rn: r.name};
     row.total = CALC.money(row.total + c.net);
     if(!c.ok && !pending) row.notes.push(thDay(d) + ' ' + c.problem);
   }));
@@ -1815,14 +1837,15 @@ function payTable(g, label, all, dates){
   const sorting = !none && Y.sorting[g];
   const body = rows.map((x, i) => `<tr data-row="${h(x.p.name)}">
     <td class="no muted"${sorting ? ` data-drag="${g}"` : ''}>${sorting ? `<span class="grip" title="กดค้างแล้วลากเพื่อย้ายลำดับ"><i aria-hidden="true">⠿<\/i><b>${i + 1}<\/b><\/span>` : i + 1}<\/td>
-    <td class="nm stick"${sorting ? ` data-drag="${g}"` : ''}>${h(x.p.name)}${x.notes.length ? ` <span class="tag bad" title="${h(x.notes.join('\n'))}">ข้อมูลไม่ครบ ${x.notes.length} วัน<\/span>` : ''}<\/td>
+    <td class="nm stick"${sorting ? ` data-drag="${g}"` : ` data-who="${h(x.p.name)}" title="กดดูเวลาเข้า-ออก พัก และขาดงาน"`}>${sorting ? h(x.p.name) : `<span class="who">${h(x.p.name)}<\/span>`}${x.notes.length ? ` <span class="tag bad" title="${h(x.notes.join('\n'))}">ข้อมูลไม่ครบ ${x.notes.length} วัน<\/span>` : ''}<\/td>
     ${none ? `<td class="bank" colspan="2" style="cursor:default"><button class="btn" data-mv="regular" data-n="${h(x.p.name)}">→ ประจำ<\/button> <button class="btn" data-mv="extra" data-n="${h(x.p.name)}">→ เสริม<\/button><\/td>`
       : x.p.bank ? (([bn, no], bad) => `<td class="bank${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${bad ? '⚠ ' : ''}${h(bn)}<\/td><td class="bank acct${bad ? ' sus' : ''}" data-bank="${h(x.p.name)}" title="${h(bad || 'กดเพื่อแก้บัญชี')}">${h(no)}<\/td>`)(splitBank(x.p.bank), bankIssue(x.p.bank))
       : `<td class="bank none" colspan="2" data-bank="${h(x.p.name)}">+ เพิ่มบัญชี<\/td>`}
     ${dates.map(d => { const c = x.cells[d];
       if(!c) return '<td class="zero">-<\/td>';
-      if(c.pending) return `<td class="zero" title="เข้างาน ${h(x.cells[d].in || '')} ยังไม่ลงเวลาออก">รอออก<\/td>`;
-      return `<td class="${c.bad ? 'bad' : ''}"${c.bad ? ` title="${h(c.bad)}"` : ''}>${c.net ? baht(c.net) : (c.bad ? '⚠ -' : '-')}<\/td>`; }).join('')}
+      const dw = sorting ? '' : ` data-who="${h(x.p.name)}" data-wd="${d}"`;
+      if(c.pending) return `<td class="zero ycell"${dw} title="เข้างาน ${h(x.cells[d].in || '')} ยังไม่ลงเวลาออก">รอออก<\/td>`;
+      return `<td class="${c.bad ? 'bad ' : ''}ycell"${dw}${c.bad ? ` title="${h(c.bad)}"` : ''}>${c.net ? baht(c.net) : (c.bad ? '⚠ -' : '-')}<\/td>`; }).join('')}
     <td class="tot">${x.total ? baht(x.total) : '-'}<\/td>
   <\/tr>${endOf[i + 1] ? payRoundRow(endOf[i + 1], dates.length) : ''}`).join('');
   return `<div class="card ygroup${none ? ' ywarn' : ''}">
@@ -1837,6 +1860,49 @@ function payTable(g, label, all, dates){
       <tbody>${body || `<tr><td colspan="${5 + dates.length}" class="zero">ไม่มีรายชื่อตามตัวเลือก "แสดงรายชื่อ"<\/td><\/tr>`}<\/tbody>
       <tfoot><tr><td class="no"><\/td><td class="lbl stick">รวม<\/td><td><\/td><td><\/td>${dates.map(d => `<td>${sum[d] ? baht(sum[d]) : '-'}<\/td>`).join('')}<td class="tot">${grand ? baht(grand) : '-'}<\/td><\/tr><\/tfoot>
     <\/table><\/div><\/div>`;
+}
+
+/** หน้าสรุปจ่ายเงิน: กดชื่อ/ช่องวันที่ → รายวันของคนนั้น (เข้า-ออก · สาย · พักเที่ยง · พักเพิ่ม · ขาดงาน · OT · หัก) */
+function openPayDetail(name, focusDate){
+  const D = Y.data; if(!D) return;
+  const x = [...D.regular, ...D.extra, ...D.none].find(v => v.p.name === name); if(!x) return;
+  const days = Object.keys(x.cells).sort();
+  const items = days.map(d => { const cache = S.cache[d]; const rn = x.cells[d].rn;
+    const r = cache && cache.rows.find(v => v.name === rn); if(!r) return null;
+    const a = cache.adj[rn] || {}; return {d, r, a, c: CALC.row(r, S.settings, a)}; }).filter(Boolean);
+  const T = sumUp(items.map(({c, a}) => ({c, a})));
+  const brk = items.reduce((s, {c}) => s + (c.extraBreak || 0), 0);
+  const lunch = items.reduce((s, {c}) => s + (c.lunch || 0), 0);
+  const stIn = S.settings.start;
+  const day = ({d, r, a, c}) => {
+    const io = `${r.in ? h(c.inR || r.in) : '–'}<span class="arrow">→<\/span>${r.out ? h(c.outR || r.out) : '<span class="muted">ยังไม่ลงออก<\/span>'}${c.ok ? rawNote(r, c) : ''}`;
+    const ch = [];
+    if(c.late) ch.push(`<span class="tag late">สาย ${c.late} น. (นับจาก ${h(stIn)})<\/span>`);
+    if(c.ok) ch.push(a.noLunch ? '<span class="tag adj">ไม่พักเที่ยง<\/span>' : `<span class="tag adj">พักเที่ยง ${c.lunch} น.<\/span>`);
+    else if(a.noLunch) ch.push('<span class="tag adj">ไม่พักเที่ยง<\/span>');
+    if(c.extraBreak) ch.push(`<span class="tag adj">พักเพิ่ม ${c.extraBreak} น.${c.autoBreak ? ' (อัตโนมัติ)' : ''}<\/span>`);
+    else if(a.breakSet && !a.breakMin) ch.push('<span class="tag adj">ไม่พักเพิ่ม<\/span>');
+    absRanges(a).forEach(t => ch.push(`<span class="tag late">ขาดงาน ${t}<\/span>`));
+    if(absRanges(a).length) ch.push(`<span class="tag late">${!c.ok ? 'รอเวลาออก' : c.absent ? 'ไม่คิดค่าแรง ' + c.absent + ' น.' : 'ไม่ทับเวลางาน'}<\/span>`);
+    if(c.ok) ch.push(`<span class="tag adj">ทำงาน ${hmStr(c.work)} ชม.<\/span>`);
+    if(c.ot) ch.push(`<span class="tag ot">OT ${hmStr(c.ot)}<\/span>`);
+    if(c.otCut) ch.push(`<span class="tag adj">อยู่เกิน ${hmStr(c.otCut)} ไม่คิด OT<\/span>`);
+    if(c.deduct) ch.push(`<span class="tag bad">หัก ${baht(c.deduct)}<\/span>`);
+    if(!c.ok) ch.push(`<span class="tag bad">${h(c.problem)}<\/span>`);
+    if(r.back) ch.push('<span class="tag back">ลงย้อนหลัง<\/span>');
+    const nt = [a.note, r.note].filter(Boolean).map(h).join(' · ');
+    return `<div class="pdday${d === focusDate ? ' hi' : ''}" data-pdd="${d}" title="กดเพื่อเปิดวันนี้ในหน้ารายวัน (แก้พัก/ขาดงานได้)">
+      <div class="t"><b>${h(thDay(d))}<\/b><span class="net">${c.ok ? baht(c.net) + ' ฿' : '<span class="muted">–<\/span>'}<\/span><\/div>
+      <div class="io">${io}<\/div><div class="ch">${ch.join('')}<\/div>${nt ? `<div class="nt">หมายเหตุ: ${nt}<\/div>` : ''}<\/div>`; };
+  const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(Y.from, true))} – ${h(thDay(Y.to, true))}${x.cells && items.length && items[0].r.name !== name ? ` · ในชีตชื่อ "${h(items[0].r.name)}"` : ''}<\/div>
+    <div class="pdsum"><span>มาทำงาน <b>${items.length} วัน<\/b><\/span>${T.lateDays ? `<span>สาย <b>${T.lateDays} ครั้ง<\/b> · ${T.late} น.<\/span>` : ''}<span>พักเที่ยงรวม <b>${lunch} น.<\/b><\/span>${brk ? `<span>พักเพิ่มรวม <b>${brk} น.<\/b><\/span>` : ''}${T.absDays ? `<span>ขาดงาน <b>${T.absDays} วัน<\/b> · ${T.absent} น.<\/span>` : ''}${T.ot ? `<span>OT <b>${hmStr(T.ot)}<\/b><\/span>` : ''}<span>รวม <b>${baht(x.total)} บาท<\/b><\/span><\/div>
+    <div class="pdlist">${items.length ? items.map(day).join('') : '<div class="empty">ไม่มีการลงเวลาในช่วงนี้<\/div>'}<\/div>
+    <div class="foot"><span class="hint" style="margin-right:auto;align-self:center">กดที่วันเพื่อแก้ในหน้ารายวัน<\/span><button class="btn" data-x>ปิด<\/button><\/div>`);
+  m.el.querySelector('.modal').classList.add('pd');
+  m.el.querySelectorAll('.pdday').forEach((el, i) => el.style.animationDelay = Math.min(i, 10) * 55 + 'ms');
+  const hi = m.el.querySelector('.pdday.hi'); if(hi) requestAnimationFrame(() => hi.scrollIntoView({block: 'center'}));
+  m.el.querySelector('.pdlist').addEventListener('click', e => { const el = e.target.closest('[data-pdd]'); if(!el) return;
+    const it = items.find(v => v.d === el.dataset.pdd); m.close(); showView('day'); go(el.dataset.pdd).then(() => openPerson(it.r.name)); });
 }
 
 function initPay(){
@@ -1900,6 +1966,7 @@ function payTop(D){
 function paintPay(){
   if(Y.days.some(d => !S.cache[d])){ renderPay(); return; } // ข้อมูลถูกล้าง (โหลดใหม่) → ดึงจากชีตอีกครั้ง
   const D = payData(Y.days);
+  Y.data = D;
   const all = [...D.regular, ...D.extra, ...D.none].reduce((s, x) => CALC.money(s + x.total), 0);
   const cols = payCols([...D.regular, ...D.extra, ...D.none]).dates;
   $('#yHint').textContent = `รายจ่ายคลังรายวัน ${payMonth(Y.from, Y.to)} · ${thDay(Y.from, true)} – ${thDay(Y.to, true)} · รวม ${baht(all)} บาท`;
@@ -2218,6 +2285,7 @@ $('#yBody').addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if(cp){ const [g, n] = cp.dataset.copy.split('|'), t = transferText(g, +n);
     copyText(t.text, `คัดลอก${+n ? 'รอบที่ ' + n : 'รายการโอน'} ${t.count} คน · ${baht(t.sum)} บาท แล้ว`); return; }
   const bk = e.target.closest('[data-bank]'); if(bk){ openBank(bk.dataset.bank); return; }
+  const wh = e.target.closest('[data-who]'); if(wh){ openPayDetail(wh.dataset.who, wh.dataset.wd); return; }
   const mv = e.target.closest('[data-mv]'); if(!mv) return;
   const next = JSON.parse(JSON.stringify(S.staff));
   next[mv.dataset.mv].push({name: mv.dataset.n, bank: ''});
