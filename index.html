@@ -109,6 +109,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stat.total .v{font-size:34px;letter-spacing:-.8px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .toolbar .sp{flex:1}
+.dsearch{position:relative;flex:0 1 300px;min-width:200px;display:flex;align-items:center}
+.dsearch svg{position:absolute;left:12px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.dsearch input{width:100%;height:40px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:0 74px 0 36px;font:inherit;font-size:13.5px;outline:none;transition:border-color .3s ease}
+.dsearch input:focus{border-color:var(--muted)}
+.dsearch input::-webkit-search-cancel-button{display:none}
+.dsearch .cnt{position:absolute;right:38px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.dsearch .clr{position:absolute;right:5px;width:30px;height:30px;border:0;border-radius:999px;background:var(--chip);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.dsearch .clr:hover{color:var(--ink)}
+.dsearch kbd{position:absolute;right:10px;font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px;line-height:17px;pointer-events:none}
+mark.hl{background:rgba(250,204,21,.32);color:inherit;border-radius:3px;padding:0 1px}
+.nohit{padding:36px 16px;text-align:center;color:var(--muted)}
+.nohit .btn{margin-top:10px}
+@media (max-width:900px){ .dsearch{flex:1 1 100%;order:-1;min-width:0} .dsearch input{height:44px;font-size:16px} .dsearch .clr{width:34px;height:34px} .dsearch kbd{display:none} }
 details.rules{margin:0 0 14px;padding:11px 16px;font-size:13px;color:var(--muted)}
 details.rules summary{cursor:pointer;color:var(--ink);font-weight:500}
 details.rules ul{margin:8px 0 2px;padding-left:18px}
@@ -210,7 +223,7 @@ tfoot td{font-weight:600;border-bottom:0}
 .tmcol button.on{background:var(--ink);color:var(--bg, #0f0e14);font-weight:600}
 @media (max-width:900px){ .tmcol{width:84px;height:260px} .tmcol button{height:40px} }
 .modal .abrow input.bad{border-color:var(--bad, #e5484d)}
-.abrow .x{flex:0 0 40px;height:40px;padding:0;border-radius:999px}
+.abrow .x{flex:0 0 40px;height:40px;padding:0;border-radius:999px;justify-content:center;font-size:15px;line-height:1}
 @media (max-width:900px){ .modal .abrow input[type=text],.abrow .x{height:44px} .abrow .x{flex-basis:44px} }
 @media (prefers-reduced-motion: no-preference){ .abrow.new{animation:fx-pop2 .6s cubic-bezier(.22,1,.36,1)} }
 .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -590,6 +603,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   <div class="toolbar">
     <button class="btn primary" id="btnXlsDay">⬇ Excel วันนี้</button>
     <button class="btn" id="btnBreaks">☕ ใส่พักเพิ่มหลายคน</button>
+    <div class="dsearch" id="dSearchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="dSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="ค้นหาชื่อ / ชื่อเล่น" aria-label="ค้นหาพนักงานในวันนี้">
+      <span class="cnt" id="dCnt" hidden></span>
+      <kbd id="dKbd" title="กด / เพื่อค้นหา">/</kbd>
+      <button type="button" class="clr" id="dClr" title="ล้างคำค้น (Esc)" aria-label="ล้างคำค้น" hidden>✕</button>
+    </div>
     <span class="sp"></span>
     <span class="hint">กดที่รายชื่อเพื่อใส่พักเพิ่ม / ไม่พักเที่ยง / หักเงิน</span>
   </div>
@@ -609,6 +629,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     </div>
     <div class="cards" id="cards"></div>
     <div class="empty" id="empty" hidden></div>
+    <div class="nohit" id="dNoHit" hidden></div>
   </div>
   </div>
   </div>
@@ -648,8 +669,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.3'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T17:47:31+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.4'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T17:54:57+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1033,11 +1054,11 @@ function render(){
   $('#sOt').textContent = t.people ? hrs(t.ot) + ' ชม.' : '–';
   $('#sNet').textContent = t.people ? baht(t.net) : '–';
   $('#btnXlsDay').disabled = !t.people;
-  if(!list.length){ showEmpty('ไม่มีข้อมูลลงเวลาวันนี้'); fxPlay('day'); return; }
+  if(!list.length){ showEmpty('ไม่มีข้อมูลลงเวลาวันนี้'); applyDaySearch([]); fxPlay('day'); return; }
   showEmpty('');
   $('#tbody').innerHTML = list.map(({r, a, c}, i) => `<tr data-name="${h(r.name)}">
     <td class="l muted">${i+1}<\/td>
-    <td class="l name">${h(r.name)}${tags(c, a, r)}<\/td>
+    <td class="l name"><span class="nmx">${h(r.name)}<\/span>${tags(c, a, r)}<\/td>
     <td class="${c.late ? 'warn' : ''}">${timeCell(r.in, c.inR)}<\/td><td>${timeCell(r.out, c.outR)}<\/td>
     <td>${c.extraBreak ? `<span class="tag adj" ${c.autoBreak ? `title="พักอัตโนมัติ: ออกตั้งแต่ ${h(S.settings.autoBreakAfter)}"` : ''}>${c.extraBreak} น.${c.autoBreak ? ' อัตโนมัติ' : ''}<\/span>` : '<span class="muted">+<\/span>'}<\/td>
     <td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
@@ -1049,12 +1070,62 @@ function render(){
     <td>${hmStr(t.normal)}<\/td><td>${hmStr(t.ot)}<\/td><td>${baht(t.normalPay)}<\/td><td>${baht(t.otPay)}<\/td>
     <td>${t.deduct ? '-' + baht(t.deduct) : '–'}<\/td><td class="net">${baht(t.net)}<\/td><\/tr>`;
   $('#cards').innerHTML = list.map(({r, a, c}) => `<div class="pcard" data-name="${h(r.name)}">
-    <div class="top"><span class="nm">${h(r.name)}<\/span><span class="net">${baht(c.net)} ฿<\/span><\/div>
+    <div class="top"><span class="nm nmx">${h(r.name)}<\/span><span class="net">${baht(c.net)} ฿<\/span><\/div>
     <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''}${c.absent ? ' · ขาด ' + c.absent + ' น.' : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
     <div>${tags(c, a, r)}<\/div><\/div>`).join('') +
-    `<div class="pcard"><div class="top"><span class="nm">รวม ${t.people} คน<\/span><span class="net">${baht(t.net)} ฿<\/span><\/div><\/div>`;
+    `<div class="pcard" id="dCardSum"><div class="top"><span class="nm">รวม ${t.people} คน<\/span><span class="net">${baht(t.net)} ฿<\/span><\/div><\/div>`;
+  applyDaySearch(list, t);
   fxPlay('day'); // เล่นเฉพาะเมื่อผู้ใช้เพิ่งเปลี่ยนวันที่ / เข้าแท็บ (ไม่เล่นตอนวาดซ้ำหลังบันทึก)
 }
+
+/* ---------- ค้นหารายชื่อในหน้ารายวัน (คำค้นคงอยู่เมื่อเปลี่ยนวัน เพื่อดูคนเดิมทีละวัน) ---------- */
+const dayHit = (name, q) => { const words = q.split(/\s+/).map(normName).filter(Boolean); return words.every(w => normName(name).includes(w)); };
+/** ไฮไลต์คำที่พิมพ์ (เทียบแบบไม่สนตัวพิมพ์เล็ก/ใหญ่) */
+function hlName(name, q){
+  const words = q.split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length); if(!words.length) return h(name);
+  const low = name.toLowerCase(), mark = new Array(name.length).fill(false);
+  words.forEach(w => { w = w.toLowerCase(); let i = low.indexOf(w); while(i >= 0){ for(let k = i; k < i + w.length; k++) mark[k] = true; i = low.indexOf(w, i + w.length); } });
+  let out = '', on = false;
+  for(let i = 0; i < name.length; i++){ if(mark[i] !== on){ out += on ? '<\/mark>' : '<mark class="hl">'; on = mark[i]; } out += h(name[i]); }
+  return out + (on ? '<\/mark>' : '');
+}
+function applyDaySearch(list, t){
+  const q = $('#dSearch').value.trim(), box = $('#dNoHit');
+  $('#dClr').hidden = !q; $('#dKbd').hidden = !!q || document.activeElement === $('#dSearch');
+  list = list || (S.cache[S.date] ? computed(S.date) : []);
+  if(!list.length){ $('#dCnt').hidden = true; box.hidden = true; return; }
+  const show = new Set(list.filter(({r}) => !q || dayHit(r.name, q)).map(({r}) => r.name));
+  document.querySelectorAll('#tbody tr[data-name], #cards .pcard[data-name]').forEach(el => {
+    const on = show.has(el.dataset.name); el.hidden = !on;
+    const nm = el.querySelector('.nmx'); if(nm) nm.innerHTML = q && on ? hlName(el.dataset.name, q) : h(el.dataset.name); });
+  $('#dCnt').hidden = !q; $('#dCnt').textContent = show.size + '/' + list.length;
+  box.hidden = !q || show.size > 0;
+  if(!box.hidden) box.innerHTML = `ไม่พบ "${h(q)}" ในวันนี้<br><span class="hint">ลองพิมพ์ชื่อเล่น หรือบางส่วนของชื่อ · คำค้นจะคงอยู่เมื่อเปลี่ยนวัน<\/span><br><button type="button" class="btn" id="dNoHitClr">ล้างคำค้น<\/button>`;
+  // แถวรวม: ค้นหาอยู่ → รวมเฉพาะคนที่แสดง
+  const sub = q ? totals(list.filter(({r}) => show.has(r.name))) : (t || totals(list));
+  const lbl = q ? `รวม ${sub.people} คนที่ค้นหา` : `รวม ${sub.people} คน`;
+  $('#tfoot').hidden = q && !show.size;
+  $('#tfoot').innerHTML = `<tr><td><\/td><td class="l">${lbl}<\/td><td><\/td><td><\/td><td><\/td><td><\/td>
+    <td>${hmStr(sub.normal)}<\/td><td>${hmStr(sub.ot)}<\/td><td>${baht(sub.normalPay)}<\/td><td>${baht(sub.otPay)}<\/td>
+    <td>${sub.deduct ? '-' + baht(sub.deduct) : '–'}<\/td><td class="net">${baht(sub.net)}<\/td><\/tr>`;
+  const cs = $('#dCardSum'); if(cs){ cs.hidden = q && !show.size; cs.innerHTML = `<div class="top"><span class="nm">${lbl}<\/span><span class="net">${baht(sub.net)} ฿<\/span><\/div>`; }
+}
+function clearDaySearch(focus){ $('#dSearch').value = ''; try{ sessionStorage.removeItem('payroll.dq'); }catch(e){} applyDaySearch(); if(focus) $('#dSearch').focus(); }
+$('#dSearch').addEventListener('input', () => { try{ sessionStorage.setItem('payroll.dq', $('#dSearch').value); }catch(e){} applyDaySearch(); });
+$('#dSearch').addEventListener('focus', () => $('#dKbd').hidden = true);
+$('#dSearch').addEventListener('blur', () => $('#dKbd').hidden = !!$('#dSearch').value.trim());
+$('#dSearch').addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ e.stopPropagation(); if($('#dSearch').value) clearDaySearch(true); else $('#dSearch').blur(); }
+  if(e.key === 'Enter'){ e.preventDefault(); const vis = [...document.querySelectorAll('#tbody tr[data-name]:not([hidden])')];
+    if(vis.length === 1) openPerson(vis[0].dataset.name); else $('#dSearch').blur(); } // เหลือคนเดียว → Enter เปิดรายละเอียด
+});
+$('#dClr').onclick = () => clearDaySearch(true);
+document.addEventListener('click', e => { if(e.target.id === 'dNoHitClr') clearDaySearch(true); });
+document.addEventListener('keydown', e => { // กด / เพื่อไปที่ช่องค้นหา
+  if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || $('#viewDay').hidden || document.querySelector('.ov') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); $('#dSearch').focus(); $('#dSearch').select();
+});
+try{ $('#dSearch').value = sessionStorage.getItem('payroll.dq') || ''; }catch(e){}
 
 function renderChips(){
   const recent = S.dates.slice(-14).reverse();
