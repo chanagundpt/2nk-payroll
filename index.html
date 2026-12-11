@@ -119,6 +119,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dsearch .clr:hover{color:var(--ink)}
 .dsearch kbd{position:absolute;right:10px;font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px;line-height:17px;pointer-events:none}
 mark.hl{background:rgba(250,204,21,.32);color:inherit;border-radius:3px;padding:0 1px}
+.abs{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px}
+.abs .tag{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.abs .raw{white-space:nowrap}
+.pcard .absl{font-size:12.5px;color:var(--warn);margin-top:2px}
 .nohit{padding:36px 16px;text-align:center;color:var(--muted)}
 .nohit .btn{margin-top:10px}
 @media (max-width:900px){ .dsearch{flex:1 1 100%;order:-1;min-width:0} .dsearch input{height:44px;font-size:16px} .dsearch .clr{width:34px;height:34px} .dsearch kbd{display:none} }
@@ -144,6 +148,9 @@ tfoot td{font-weight:600;border-bottom:0}
 .muted{color:var(--muted)}
 .warn{color:var(--warn)}
 .tablewrap{overflow-x:auto}
+#viewDay th,#viewDay td{padding:9px 8px}
+#viewDay th:first-child,#viewDay td:first-child{padding-left:14px}
+#viewDay th:last-child,#viewDay td:last-child{padding-right:14px}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
 .cards{display:none}
 .pcard{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -620,7 +627,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     <div class="tablewrap">
       <table>
         <thead><tr>
-          <th class="l">#</th><th class="l">ชื่อพนักงาน</th><th>เข้า</th><th>ออก</th><th>พักเพิ่ม</th><th>ทำงาน</th>
+          <th class="l">#</th><th class="l">ชื่อพนักงาน</th><th>เข้า</th><th>ออก</th><th>พักเพิ่ม</th><th>ขาดงาน</th><th>ทำงาน</th>
           <th>ปกติ</th><th>OT</th><th>ค่าแรงปกติ</th><th>ค่า OT</th><th>หัก</th><th>สุทธิ</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
@@ -669,8 +676,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.4'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T17:54:57+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.5'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T18:10:00+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1007,8 +1014,8 @@ function computed(date){
 }
 
 function totals(list){
-  const t = {people:0, normal:0, ot:0, normalPay:0, otPay:0, deduct:0, net:0, bad:0};
-  list.forEach(({c}) => { t.people++; if(!c.ok) t.bad++;
+  const t = {people:0, normal:0, ot:0, normalPay:0, otPay:0, deduct:0, net:0, bad:0, absent:0};
+  list.forEach(({c}) => { t.people++; if(!c.ok) t.bad++; t.absent += c.absent || 0;
     t.normal += c.normal; t.ot += c.ot; t.normalPay += c.normalPay; t.otPay += c.otPay; t.deduct += c.deduct; t.net += c.net; });
   ['normalPay','otPay','deduct','net'].forEach(k => t[k] = CALC.money(t[k]));
   return t;
@@ -1026,7 +1033,6 @@ function tags(c, a, r){
   if(c.overnight) s += `<span class="tag adj">ข้ามวัน<\/span>`;
   if(c.special) s += `<span class="tag ot">เลิก ${h(c.special.end)} · ${baht(c.special.dayWage)}/วัน${c.special.noOt ? ' · ไม่คิด OT' : ''}<\/span>`;
   if(c.otCut) s += `<span class="tag adj">อยู่เกิน ${hmStr(c.otCut)} ไม่คิด OT<\/span>`;
-  if(c.absentList && c.absentList.length) s += `<span class="tag late" title="ขาดงาน ${h(c.absentList.join(', '))}">ขาดงาน ${c.absent ? c.absent + ' น.' : c.absentList.join(', ')}<\/span>`;
   if(a.noLunch) s += `<span class="tag adj">ไม่พักเที่ยง<\/span>`;
   if(a.note) s += `<span class="tag adj">${h(a.note)}<\/span>`;
   return s;
@@ -1061,17 +1067,19 @@ function render(){
     <td class="l name"><span class="nmx">${h(r.name)}<\/span>${tags(c, a, r)}<\/td>
     <td class="${c.late ? 'warn' : ''}">${timeCell(r.in, c.inR)}<\/td><td>${timeCell(r.out, c.outR)}<\/td>
     <td>${c.extraBreak ? `<span class="tag adj" ${c.autoBreak ? `title="พักอัตโนมัติ: ออกตั้งแต่ ${h(S.settings.autoBreakAfter)}"` : ''}>${c.extraBreak} น.${c.autoBreak ? ' อัตโนมัติ' : ''}<\/span>` : '<span class="muted">+<\/span>'}<\/td>
+    <td>${absCell(a, c)}<\/td>
     <td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
     <td>${c.ot ? `<span class="tag ot">${hmStr(c.ot)}<\/span>` : '–'}<\/td>
     <td>${baht(c.normalPay)}<\/td><td>${c.otPay ? baht(c.otPay) : '–'}<\/td>
     <td class="${c.deduct ? 'warn' : ''}">${c.deduct ? '-' + baht(c.deduct) : '–'}<\/td>
     <td class="net">${baht(c.net)}<\/td><\/tr>`).join('');
-  $('#tfoot').innerHTML = `<tr><td><\/td><td class="l">รวม ${t.people} คน<\/td><td><\/td><td><\/td><td><\/td><td><\/td>
+  $('#tfoot').innerHTML = `<tr><td><\/td><td class="l">รวม ${t.people} คน<\/td><td><\/td><td><\/td><td><\/td><td>${t.absent ? t.absent + ' น.' : ''}<\/td><td><\/td>
     <td>${hmStr(t.normal)}<\/td><td>${hmStr(t.ot)}<\/td><td>${baht(t.normalPay)}<\/td><td>${baht(t.otPay)}<\/td>
     <td>${t.deduct ? '-' + baht(t.deduct) : '–'}<\/td><td class="net">${baht(t.net)}<\/td><\/tr>`;
   $('#cards').innerHTML = list.map(({r, a, c}) => `<div class="pcard" data-name="${h(r.name)}">
     <div class="top"><span class="nm nmx">${h(r.name)}<\/span><span class="net">${baht(c.net)} ฿<\/span><\/div>
-    <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''}${c.absent ? ' · ขาด ' + c.absent + ' น.' : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
+    <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
+    ${absRanges(a).length ? `<div class="absl">ขาดงาน ${absRanges(a).join(', ')} · ${absNote(c)}<\/div>` : ''}
     <div>${tags(c, a, r)}<\/div><\/div>`).join('') +
     `<div class="pcard" id="dCardSum"><div class="top"><span class="nm">รวม ${t.people} คน<\/span><span class="net">${baht(t.net)} ฿<\/span><\/div><\/div>`;
   applyDaySearch(list, t);
@@ -1105,7 +1113,7 @@ function applyDaySearch(list, t){
   const sub = q ? totals(list.filter(({r}) => show.has(r.name))) : (t || totals(list));
   const lbl = q ? `รวม ${sub.people} คนที่ค้นหา` : `รวม ${sub.people} คน`;
   $('#tfoot').hidden = q && !show.size;
-  $('#tfoot').innerHTML = `<tr><td><\/td><td class="l">${lbl}<\/td><td><\/td><td><\/td><td><\/td><td><\/td>
+  $('#tfoot').innerHTML = `<tr><td><\/td><td class="l">${lbl}<\/td><td><\/td><td><\/td><td><\/td><td>${sub.absent ? sub.absent + ' น.' : ''}<\/td><td><\/td>
     <td>${hmStr(sub.normal)}<\/td><td>${hmStr(sub.ot)}<\/td><td>${baht(sub.normalPay)}<\/td><td>${baht(sub.otPay)}<\/td>
     <td>${sub.deduct ? '-' + baht(sub.deduct) : '–'}<\/td><td class="net">${baht(sub.net)}<\/td><\/tr>`;
   const cs = $('#dCardSum'); if(cs){ cs.hidden = q && !show.size; cs.innerHTML = `<div class="top"><span class="nm">${lbl}<\/span><span class="net">${baht(sub.net)} ฿<\/span><\/div>`; }
@@ -1286,6 +1294,11 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && TMP){ e.sto
 addEventListener('resize', closeTm);
 document.addEventListener('scroll', e => { if(TMP && !TMP.el.contains(e.target)) TMP.place(); }, true);
 const pad5 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }; // พักเพิ่มมาตรฐานของบริษัท (นาที)
+/** ช่วงขาดงานที่บันทึกไว้ (อ่านจากค่าปรับ ไม่ต้องรอคิดเงินได้) */
+const absRanges = a => ((a && a.absent) || []).map(x => pad5(x.from) + '–' + pad5(x.to));
+const absNote = c => !c.ok ? 'รอเวลาออก' : c.absent ? 'หัก ' + c.absent + ' น.' : 'ไม่ทับเวลางาน';
+function absCell(a, c){ const L = absRanges(a); if(!L.length) return '<span class="muted">–<\/span>';
+  return `<span class="abs">${L.map(x => `<span class="tag late">${x}<\/span>`).join('')}<span class="raw">${absNote(c)}<\/span><\/span>`; }
 const BREAK_CHOICES = [0, 15, 20, 30, 45, 60];
 
 /** ใส่พักเพิ่มให้หลายคนพร้อมกัน (เช่น ทุกคนที่อยู่ OT พักกินข้าวเย็น 30 นาที) */
@@ -1389,12 +1402,12 @@ function loadScript(src){ return window.XLSX ? Promise.resolve() : new Promise((
 /** only = ชื่อพนักงาน (เฉพาะคนนี้) หรือ '' = ทุกคน */
 function buildWorkbook(days, label, only){
   const s = S.settings;
-  const detail = [['วันที่','ชื่อพนักงาน','เข้างาน (จริง)','ออกงาน (จริง)','เข้างาน (ปัด)','ออกงาน (ปัด)','มาสาย (นาที)','ไม่พักเที่ยง','พักเพิ่ม (นาที)','ชม.ทำงาน','ชม.ปกติ',`ชม.OT (×${s.otMultiplier})`,'ค่าแรงปกติ','ค่า OT','หักอื่นๆ','เงินสุทธิ','หมายเหตุ']];
+  const detail = [['วันที่','ชื่อพนักงาน','เข้างาน (จริง)','ออกงาน (จริง)','เข้างาน (ปัด)','ออกงาน (ปัด)','มาสาย (นาที)','ไม่พักเที่ยง','พักเพิ่ม (นาที)','ขาดงาน (ช่วงเวลา)','ขาดงาน (นาที)','ชม.ทำงาน','ชม.ปกติ',`ชม.OT (×${s.otMultiplier})`,'ค่าแรงปกติ','ค่า OT','หักอื่นๆ','เงินสุทธิ','หมายเหตุ']];
   const per = {};
   days.forEach(date => computed(date).forEach(({r, a, c}) => {
     if(only && r.name !== only) return;
-    detail.push([date, r.name, r.in, r.out, c.inR, c.outR, c.late, a.noLunch ? 'ใช่' : '', c.extraBreak || '', +hrs(c.work), +hrs(c.normal), +hrs(c.ot),
-      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, r.back ? 'เวลาเข้าลงย้อนหลัง' : '', c.absentList && c.absentList.length ? 'ขาดงาน ' + c.absentList.join(', ') + ' (ไม่คิดค่าแรง ' + (c.absent || 0) + ' นาที)' : '', c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
+    detail.push([date, r.name, r.in, r.out, c.inR, c.outR, c.late, a.noLunch ? 'ใช่' : '', c.extraBreak || '', absRanges(a).join(', '), c.absent || '', +hrs(c.work), +hrs(c.normal), +hrs(c.ot),
+      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, r.back ? 'เวลาเข้าลงย้อนหลัง' : '', c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
     const p = per[r.name] || (per[r.name] = {days:0, late:0, normal:0, ot:0, normalPay:0, otPay:0, deduct:0, net:0});
     p.days++; p.late += c.late; p.normal += c.normal; p.ot += c.ot;
     p.normalPay += c.normalPay; p.otPay += c.otPay; p.deduct += c.deduct; p.net += c.net;
@@ -1410,10 +1423,10 @@ function buildWorkbook(days, label, only){
 
   const wb = XLSX.utils.book_new();
   const w1 = XLSX.utils.aoa_to_sheet(sum); w1['!cols'] = [{wch:30},{wch:9},{wch:14},{wch:9},{wch:9},{wch:12},{wch:11},{wch:10},{wch:12}];
-  const w2 = XLSX.utils.aoa_to_sheet(detail); w2['!cols'] = [{wch:11},{wch:30},{wch:12},{wch:12},{wch:12},{wch:12},{wch:12},{wch:11},{wch:13},{wch:9},{wch:9},{wch:11},{wch:12},{wch:10},{wch:10},{wch:12},{wch:28}];
+  const w2 = XLSX.utils.aoa_to_sheet(detail); w2['!cols'] = [{wch:11},{wch:30},{wch:12},{wch:12},{wch:12},{wch:12},{wch:12},{wch:11},{wch:13},{wch:18},{wch:12},{wch:9},{wch:9},{wch:11},{wch:12},{wch:10},{wch:10},{wch:12},{wch:28}];
   const money = '#,##0.00';
   for(let i = 1; i < sum.length; i++) for(let c = 5; c <= 8; c++){ const cell = w1[XLSX.utils.encode_cell({r:i, c})]; if(cell) cell.z = money; }
-  for(let i = 1; i < detail.length; i++) for(let c = 12; c <= 15; c++){ const cell = w2[XLSX.utils.encode_cell({r:i, c})]; if(cell) cell.z = money; }
+  for(let i = 1; i < detail.length; i++) for(let c = 14; c <= 17; c++){ const cell = w2[XLSX.utils.encode_cell({r:i, c})]; if(cell) cell.z = money; }
   XLSX.utils.book_append_sheet(wb, w1, 'สรุปรายคน');
   XLSX.utils.book_append_sheet(wb, w2, 'รายการรายวัน');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rules), 'เงื่อนไข');
@@ -1595,9 +1608,9 @@ function initPerson(){
 
 /** รวมผลของรายการ {c} หลายวัน */
 function sumUp(list){
-  const t = {days:0, bad:0, lateDays:0, late:0, work:0, normal:0, ot:0, extraBreak:0, normalPay:0, otPay:0, deduct:0, net:0};
-  list.forEach(({c}) => { t.days++; if(!c.ok) t.bad++; if(c.late) t.lateDays++;
-    ['late','work','normal','ot','extraBreak','normalPay','otPay','deduct','net'].forEach(k => t[k] += c[k] || 0); });
+  const t = {days:0, bad:0, lateDays:0, late:0, work:0, normal:0, ot:0, extraBreak:0, absent:0, absDays:0, normalPay:0, otPay:0, deduct:0, net:0};
+  list.forEach(({c, a}) => { t.days++; if(!c.ok) t.bad++; if(c.late) t.lateDays++; if(absRanges(a).length) t.absDays++;
+    ['late','work','normal','ot','extraBreak','absent','normalPay','otPay','deduct','net'].forEach(k => t[k] += c[k] || 0); });
   ['normalPay','otPay','deduct','net'].forEach(k => t[k] = CALC.money(t[k]));
   return t;
 }
@@ -1631,16 +1644,17 @@ async function renderPerson(){
       stat('มาสาย', T.lateDays + ' ครั้ง', T.late ? `รวม ${T.late} นาที` : '') +
       stat('ชั่วโมงปกติ', hrs(T.normal) + ' ชม.', baht(T.normalPay) + ' บาท') +
       stat('OT', hrs(T.ot) + ' ชม.', baht(T.otPay) + ' บาท') +
+      (T.absDays ? stat('ขาดงาน', T.absDays + ' วัน', T.absent ? `ไม่คิดค่าแรงรวม ${T.absent} นาที` : '') : '') +
       stat('ยอดรวม (บาท)', baht(T.net), T.deduct ? `หักแล้ว ${baht(T.deduct)}` : '', 'total');
-    $('#pTable').innerHTML = `<thead><tr><th class="l">วันที่<\/th><th>เข้า<\/th><th>ออก<\/th><th>พักเพิ่ม<\/th><th>ทำงาน<\/th><th>ปกติ<\/th><th>OT<\/th><th>ค่าแรงปกติ<\/th><th>ค่า OT<\/th><th>หัก<\/th><th>สุทธิ<\/th><\/tr><\/thead>
+    $('#pTable').innerHTML = `<thead><tr><th class="l">วันที่<\/th><th>เข้า<\/th><th>ออก<\/th><th>พักเพิ่ม<\/th><th>ขาดงาน<\/th><th>ทำงาน<\/th><th>ปกติ<\/th><th>OT<\/th><th>ค่าแรงปกติ<\/th><th>ค่า OT<\/th><th>หัก<\/th><th>สุทธิ<\/th><\/tr><\/thead>
       <tbody>${items.map(({date, r, a, c}) => `<tr data-pd="${date}" data-pn="${h(r.name)}">
         <td class="l">${h(thDay(date))}${tags(c, a, r)}<\/td>
         <td class="${c.late ? 'warn' : ''}">${timeCell(r.in, c.inR)}<\/td><td>${timeCell(r.out, c.outR)}<\/td>
-        <td>${c.extraBreak ? c.extraBreak + ' น.' : '–'}<\/td><td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
+        <td>${c.extraBreak ? c.extraBreak + ' น.' : '–'}<\/td><td>${absCell(a, c)}<\/td><td>${dur(c.work)}<\/td><td>${dur(c.normal)}<\/td>
         <td>${c.ot ? `<span class="tag ot">${hmStr(c.ot)}<\/span>` : '–'}<\/td>
         <td>${baht(c.normalPay)}<\/td><td>${c.otPay ? baht(c.otPay) : '–'}<\/td>
         <td class="${c.deduct ? 'warn' : ''}">${c.deduct ? '-' + baht(c.deduct) : '–'}<\/td><td class="net">${baht(c.net)}<\/td><\/tr>`).join('')}<\/tbody>
-      <tfoot><tr><td class="l">รวม ${T.days} วัน<\/td><td><\/td><td><\/td><td>${T.extraBreak ? T.extraBreak + ' น.' : ''}<\/td><td>${hmStr(T.work)}<\/td><td>${hmStr(T.normal)}<\/td><td>${hmStr(T.ot)}<\/td>
+      <tfoot><tr><td class="l">รวม ${T.days} วัน<\/td><td><\/td><td><\/td><td>${T.extraBreak ? T.extraBreak + ' น.' : ''}<\/td><td>${T.absent ? T.absent + ' น.' : ''}<\/td><td>${hmStr(T.work)}<\/td><td>${hmStr(T.normal)}<\/td><td>${hmStr(T.ot)}<\/td>
         <td>${baht(T.normalPay)}<\/td><td>${baht(T.otPay)}<\/td><td>${T.deduct ? '-' + baht(T.deduct) : '–'}<\/td><td class="net">${baht(T.net)}<\/td><\/tr><\/tfoot>`;
   } else {
     const per = {};
