@@ -201,6 +201,14 @@ tfoot td{font-weight:600;border-bottom:0}
 .modal input[type=text].wide{width:100%}
 .abrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .modal .abrow input[type=text]{flex:1;width:auto;min-width:0;height:40px;font-variant-numeric:tabular-nums;text-align:center}
+.modal .abrow input{cursor:pointer}
+.tmpick{position:fixed;z-index:56;display:flex;gap:4px;padding:6px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--pop);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tmcol{width:72px;height:232px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
+.tmcol .tmhd{position:sticky;top:0;background:var(--card2);font-size:11px;color:var(--muted);text-align:center;padding:2px 0 4px;z-index:1}
+.tmcol button{flex:0 0 auto;height:34px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.tmcol button:hover{background:var(--line)}
+.tmcol button.on{background:var(--ink);color:var(--bg, #0f0e14);font-weight:600}
+@media (max-width:900px){ .tmcol{width:84px;height:260px} .tmcol button{height:40px} }
 .modal .abrow input.bad{border-color:var(--bad, #e5484d)}
 .abrow .x{flex:0 0 40px;height:40px;padding:0;border-radius:999px}
 @media (max-width:900px){ .modal .abrow input[type=text],.abrow .x{height:44px} .abrow .x{flex-basis:44px} }
@@ -470,7 +478,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   .ov{animation:fx-ov .3s ease}
   .ov > .modal{animation:fx-modal .45s cubic-bezier(.16,1,.3,1)}
   @keyframes fx-pop2{from{opacity:0;transform:translateY(-6px) scale(.98)}}
-  .cal,.combo-list{animation:fx-pop2 .3s cubic-bezier(.16,1,.3,1)}
+  .cal,.combo-list,.tmpick{animation:fx-pop2 .3s cubic-bezier(.16,1,.3,1)}
+  .tmpick button{transition:background .3s ease,color .3s ease}
   @keyframes fx-pop{from{transform:scale(.5)}}
   .fx-pop{display:inline-block;animation:fx-pop .6s cubic-bezier(.34,1.56,.64,1)}
   .fx-theme,.fx-theme *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
@@ -639,8 +648,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T17:43:08+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.3'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T17:47:31+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1081,7 +1090,7 @@ function modal(html){
   const ov = document.createElement('div'); ov.className = 'ov';
   ov.innerHTML = `<div class="modal card">${html}<\/div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { closeTm(); ov.remove(); };
   ov.addEventListener('mousedown', e => { if(e.target === ov) close(); });
   ov.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
   return { el: ov, close };
@@ -1129,9 +1138,12 @@ function openPerson(name){
       absent: [...m.el.querySelectorAll('.abrow')].map(x => ({from: tm24($('.abF', x).value), to: tm24($('.abT', x).value)})).filter(x => x.from && x.to) }; };
   // ขาดงาน: แต่ละแถว = ตั้งแต่ … ถึง … (ช่องเวลาแบบ 24 ชม.)
   const abRow = (x, isNew) => { const el = document.createElement('div'); el.className = 'abrow' + (isNew ? ' new' : '');
-    el.innerHTML = `<input type="text" class="abF" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เช่น 10:00" aria-label="ขาดงานตั้งแต่ (24 ชม.)" value="${h(pad5(x.from))}"><span class="muted">ถึง<\/span><input type="text" class="abT" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เช่น 14:30" aria-label="ขาดงานถึง (24 ชม.)" value="${h(pad5(x.to))}"><button type="button" class="btn x" title="ลบช่วงนี้" aria-label="ลบช่วงนี้">✕<\/button>`;
-    $('.x', el).onclick = () => { el.remove(); abBtn(); upd(); };
-    el.querySelectorAll('input').forEach(i => { i.addEventListener('input', () => { i.value = tmType(i.value); i.classList.remove('bad'); });
+    el.innerHTML = `<input type="text" class="abF" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เลือกเวลา" aria-label="ขาดงานตั้งแต่ (24 ชม.)" value="${h(pad5(x.from))}"><span class="muted">ถึง<\/span><input type="text" class="abT" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เลือกเวลา" aria-label="ขาดงานถึง (24 ชม.)" value="${h(pad5(x.to))}"><button type="button" class="btn x" title="ลบช่วงนี้" aria-label="ลบช่วงนี้">✕<\/button>`;
+    $('.x', el).onclick = () => { closeTm(); el.remove(); abBtn(); upd(); };
+    const touch = matchMedia('(pointer: coarse)').matches;
+    el.querySelectorAll('input').forEach(i => { if(touch){ i.readOnly = true; i.setAttribute('inputmode', 'none'); } // มือถือ: เลือกจากรายการ ไม่เด้งแป้นพิมพ์
+      const op = () => openTm(i, upd); i.addEventListener('focus', op); i.addEventListener('click', op);
+      i.addEventListener('input', () => { i.value = tmType(i.value); i.classList.remove('bad'); if(TMP && TMP.inp === i) TMP.mark(true); });
       i.addEventListener('blur', () => { if(i.value){ const v = tm24(i.value); if(v) i.value = v; i.classList.toggle('bad', !v); } upd(); }); });
     $('#fAbList', m.el).appendChild(el); abBtn(); return el; };
   const abBtn = () => { $('#fAbAdd', m.el).disabled = m.el.querySelectorAll('.abrow').length >= 5; };
@@ -1171,6 +1183,37 @@ const tmType = v => { let d = String(v).replace(/\D/g, ''); if(/^[3-9]/.test(d))
 const tm24 = v => { v = String(v || '').trim(); let m = v.match(/^(\d{1,2})[:.](\d{2})$/);
   if(!m){ const d = v.replace(/\D/g, ''); if(d !== v.replace(/[:.]/g, '') || !d) return ''; m = d.length <= 2 ? [0, d, '00'] : [0, d.slice(0, d.length - 2), d.slice(-2)]; }
   const hh = +m[1], mm = +m[2]; return hh <= 23 && mm <= 59 && String(m[1]).length <= 2 ? ('0' + hh).slice(-2) + ':' + m[2] : ''; };
+/** ตัวเลือกเวลา 24 ชม. ใต้ช่อง: คอลัมน์ชั่วโมง 00–23 | นาที ทีละ 5 — เลือกชั่วโมงแล้วเลือกนาที (ปิดเอง) */
+let TMP = null;
+function closeTm(){ if(TMP){ TMP.el.remove(); TMP = null; } }
+function openTm(inp, onPick){
+  if(TMP && TMP.inp === inp) return; closeTm();
+  const host = inp.closest('.ov') || document.body, p = document.createElement('div'); p.className = 'tmpick';
+  const two = i => ('0' + i).slice(-2), cur = tm24(inp.value);
+  const M = [...Array(12)].map((_, i) => two(i * 5)); if(cur && !M.includes(cur.slice(3))){ M.push(cur.slice(3)); M.sort(); }
+  const col = (c, hd, list) => `<div class="tmcol" data-c="${c}"><div class="tmhd">${hd}<\/div>${list.map(x => `<button type="button" data-v="${x}">${x}<\/button>`).join('')}<\/div>`;
+  p.innerHTML = col('h', 'ชั่วโมง', [...Array(24)].map((_, i) => two(i))) + col('m', 'นาที', M);
+  host.appendChild(p); TMP = {el: p, inp};
+  const mark = (center) => { const v = tm24(inp.value);
+    p.querySelectorAll('.tmcol').forEach(cl => { const want = v ? (cl.dataset.c === 'h' ? v.slice(0, 2) : v.slice(3)) : '';
+      cl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === want));
+      if(center){ const b = cl.querySelector('.on') || cl.querySelector(`[data-v="${cl.dataset.c === 'h' ? two(Math.min(new Date().getHours(), 22)) : '00'}"]`);
+        if(b) cl.scrollTop = b.offsetTop - cl.clientHeight / 2 + b.offsetHeight / 2; } }); };
+  const place = () => { const r = inp.getBoundingClientRect(), ph = p.offsetHeight, pw = p.offsetWidth;
+    let top = r.bottom + 6; if(top + ph > innerHeight - 8 && r.top - 6 - ph > 8) top = r.top - 6 - ph;
+    p.style.top = Math.max(8, top) + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - pw - 8)) + 'px'; };
+  place(); mark(true); TMP.mark = mark; TMP.place = place;
+  p.addEventListener('mousedown', e => e.preventDefault()); // ไม่ให้ช่องเสียโฟกัส
+  p.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    const v = tm24(inp.value) || '08:00', c = b.closest('.tmcol').dataset.c;
+    inp.value = c === 'h' ? b.dataset.v + ':' + v.slice(3) : v.slice(0, 2) + ':' + b.dataset.v;
+    inp.classList.remove('bad'); mark(false); onPick && onPick();
+    if(c === 'm') closeTm(); });
+}
+document.addEventListener('pointerdown', e => { if(TMP && !TMP.el.contains(e.target) && e.target !== TMP.inp) closeTm(); }, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && TMP){ e.stopImmediatePropagation(); closeTm(); } }, true);
+addEventListener('resize', closeTm);
+document.addEventListener('scroll', e => { if(TMP && !TMP.el.contains(e.target)) TMP.place(); }, true);
 const pad5 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }; // พักเพิ่มมาตรฐานของบริษัท (นาที)
 const BREAK_CHOICES = [0, 15, 20, 30, 45, 60];
 
