@@ -200,9 +200,10 @@ tfoot td{font-weight:600;border-bottom:0}
 .modal input[type=number],.modal input[type=text],.modal input[type=time],.modal input[type=date],.modal select,.modal textarea{border:1px solid var(--line2);background:var(--card2);border-radius:9px;padding:7px 10px;width:150px}
 .modal input[type=text].wide{width:100%}
 .abrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-.modal .abrow input[type=time]{flex:1;width:auto;min-width:0;height:40px}
+.modal .abrow input[type=text]{flex:1;width:auto;min-width:0;height:40px;font-variant-numeric:tabular-nums;text-align:center}
+.modal .abrow input.bad{border-color:var(--bad, #e5484d)}
 .abrow .x{flex:0 0 40px;height:40px;padding:0;border-radius:999px}
-@media (max-width:900px){ .modal .abrow input[type=time],.abrow .x{height:44px} .abrow .x{flex-basis:44px} }
+@media (max-width:900px){ .modal .abrow input[type=text],.abrow .x{height:44px} .abrow .x{flex-basis:44px} }
 @media (prefers-reduced-motion: no-preference){ .abrow.new{animation:fx-pop2 .6s cubic-bezier(.22,1,.36,1)} }
 .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .calc{background:var(--card2);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
@@ -638,8 +639,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-11.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-11T17:29:12+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T17:43:08+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -1125,11 +1126,13 @@ function openPerson(name){
   const cur = () => { const raw = $('#fBreak', m.el).value.trim();
     return { noLunch: $('#fNoLunch', m.el).checked, breakSet: raw !== '', breakMin: raw === '' ? 0 : Math.round(Number(raw) || 0),
       deduct: Number($('#fDeduct', m.el).value) || 0, note: $('#fNote', m.el).value.trim(),
-      absent: [...m.el.querySelectorAll('.abrow')].map(x => ({from: $('.abF', x).value, to: $('.abT', x).value})).filter(x => x.from && x.to) }; };
+      absent: [...m.el.querySelectorAll('.abrow')].map(x => ({from: tm24($('.abF', x).value), to: tm24($('.abT', x).value)})).filter(x => x.from && x.to) }; };
   // ขาดงาน: แต่ละแถว = ตั้งแต่ … ถึง … (ช่องเวลาแบบ 24 ชม.)
   const abRow = (x, isNew) => { const el = document.createElement('div'); el.className = 'abrow' + (isNew ? ' new' : '');
-    el.innerHTML = `<input type="time" class="abF" aria-label="ขาดงานตั้งแต่" value="${h(pad5(x.from))}"><span class="muted">ถึง<\/span><input type="time" class="abT" aria-label="ขาดงานถึง" value="${h(pad5(x.to))}"><button type="button" class="btn x" title="ลบช่วงนี้" aria-label="ลบช่วงนี้">✕<\/button>`;
+    el.innerHTML = `<input type="text" class="abF" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เช่น 10:00" aria-label="ขาดงานตั้งแต่ (24 ชม.)" value="${h(pad5(x.from))}"><span class="muted">ถึง<\/span><input type="text" class="abT" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="เช่น 14:30" aria-label="ขาดงานถึง (24 ชม.)" value="${h(pad5(x.to))}"><button type="button" class="btn x" title="ลบช่วงนี้" aria-label="ลบช่วงนี้">✕<\/button>`;
     $('.x', el).onclick = () => { el.remove(); abBtn(); upd(); };
+    el.querySelectorAll('input').forEach(i => { i.addEventListener('input', () => { i.value = tmType(i.value); i.classList.remove('bad'); });
+      i.addEventListener('blur', () => { if(i.value){ const v = tm24(i.value); if(v) i.value = v; i.classList.toggle('bad', !v); } upd(); }); });
     $('#fAbList', m.el).appendChild(el); abBtn(); return el; };
   const abBtn = () => { $('#fAbAdd', m.el).disabled = m.el.querySelectorAll('.abrow').length >= 5; };
   (a.absent || []).forEach(x => abRow(x));
@@ -1147,7 +1150,10 @@ function openPerson(name){
   $('#fSave', m.el).onclick = async () => {
     const v = cur(); if(v.deduct < 0){ toast('หักเงินต้องไม่ติดลบ'); return; }
     if(v.breakMin < 0 || v.breakMin > 600){ toast('พักเพิ่มต้องอยู่ระหว่าง 0–600 นาที'); return; }
-    const abHalf = [...m.el.querySelectorAll('.abrow')].some(x => !$('.abF', x).value !== !$('.abT', x).value);
+    const abIn = [...m.el.querySelectorAll('.abrow input')];
+    const abBad = abIn.filter(i => i.value.trim() && !tm24(i.value)); abBad.forEach(i => i.classList.add('bad'));
+    if(abBad.length){ toast('ขาดงาน: ใส่เวลาแบบ 24 ชั่วโมง เช่น 09:00, 14:30'); return; }
+    const abHalf = [...m.el.querySelectorAll('.abrow')].some(x => !$('.abF', x).value.trim() !== !$('.abT', x).value.trim());
     if(abHalf){ toast('ขาดงาน: ใส่เวลาให้ครบทั้ง "ตั้งแต่" และ "ถึง" หรือกด ✕ ลบช่วงนั้น'); return; }
     if(v.absent.some(x => x.from === x.to)){ toast('ขาดงาน: เวลาเริ่มกับเวลาสิ้นสุดต้องไม่เท่ากัน'); return; }
     $('#fSave', m.el).disabled = true;
@@ -1159,6 +1165,12 @@ function openPerson(name){
 }
 
 const BREAK_STANDARD = 20;
+/** พิมพ์เวลา 24 ชม.: ตัวเลขล้วน ใส่ ":" ให้เอง (1430 → 14:30, 9 → 09) */
+const tmType = v => { let d = String(v).replace(/\D/g, ''); if(/^[3-9]/.test(d)) d = '0' + d; d = d.slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; };
+/** "9" / "09" / "930" / "9:30" / "14.30" → "HH:MM" หรือ '' ถ้าไม่ใช่เวลา 00:00–23:59 */
+const tm24 = v => { v = String(v || '').trim(); let m = v.match(/^(\d{1,2})[:.](\d{2})$/);
+  if(!m){ const d = v.replace(/\D/g, ''); if(d !== v.replace(/[:.]/g, '') || !d) return ''; m = d.length <= 2 ? [0, d, '00'] : [0, d.slice(0, d.length - 2), d.slice(-2)]; }
+  const hh = +m[1], mm = +m[2]; return hh <= 23 && mm <= 59 && String(m[1]).length <= 2 ? ('0' + hh).slice(-2) + ':' + m[2] : ''; };
 const pad5 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }; // พักเพิ่มมาตรฐานของบริษัท (นาที)
 const BREAK_CHOICES = [0, 15, 20, 30, 45, 60];
 
