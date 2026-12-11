@@ -199,6 +199,11 @@ tfoot td{font-weight:600;border-bottom:0}
 .modal .row label{flex:1}
 .modal input[type=number],.modal input[type=text],.modal input[type=time],.modal input[type=date],.modal select,.modal textarea{border:1px solid var(--line2);background:var(--card2);border-radius:9px;padding:7px 10px;width:150px}
 .modal input[type=text].wide{width:100%}
+.abrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.modal .abrow input[type=time]{flex:1;width:auto;min-width:0;height:40px}
+.abrow .x{flex:0 0 40px;height:40px;padding:0;border-radius:999px}
+@media (max-width:900px){ .modal .abrow input[type=time],.abrow .x{height:44px} .abrow .x{flex-basis:44px} }
+@media (prefers-reduced-motion: no-preference){ .abrow.new{animation:fx-pop2 .6s cubic-bezier(.22,1,.36,1)} }
 .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .calc{background:var(--card2);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
 .calc div{display:flex;justify-content:space-between;gap:8px}
@@ -633,8 +638,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <script>
 
 /* ================= ตัวช่วย ================= */
-const PAGE_VERSION = '2026-12-09.2'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
-const PAGE_BUILT = '2026-12-09T11:14:07+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
+const PAGE_VERSION = '2026-12-11.1'; // เลขของหน้าเว็บนี้ — แสดงใต้หัวข้อหน้า
+const PAGE_BUILT = '2026-12-11T17:29:12+07:00'; // เวลาที่อัปเดตหน้าเว็บนี้ (ตั้งอัตโนมัติตอน commit)
 /** "5 ธ.ค. 69 16:42" */
 const builtText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); };
 const verText = () => 'หน้าเว็บ ' + PAGE_VERSION + ' (อัปเดต ' + builtText(PAGE_BUILT) + ')';
@@ -990,6 +995,7 @@ function tags(c, a, r){
   if(c.overnight) s += `<span class="tag adj">ข้ามวัน<\/span>`;
   if(c.special) s += `<span class="tag ot">เลิก ${h(c.special.end)} · ${baht(c.special.dayWage)}/วัน${c.special.noOt ? ' · ไม่คิด OT' : ''}<\/span>`;
   if(c.otCut) s += `<span class="tag adj">อยู่เกิน ${hmStr(c.otCut)} ไม่คิด OT<\/span>`;
+  if(c.absentList && c.absentList.length) s += `<span class="tag late" title="ขาดงาน ${h(c.absentList.join(', '))}">ขาดงาน ${c.absent ? c.absent + ' น.' : c.absentList.join(', ')}<\/span>`;
   if(a.noLunch) s += `<span class="tag adj">ไม่พักเที่ยง<\/span>`;
   if(a.note) s += `<span class="tag adj">${h(a.note)}<\/span>`;
   return s;
@@ -1034,7 +1040,7 @@ function render(){
     <td>${t.deduct ? '-' + baht(t.deduct) : '–'}<\/td><td class="net">${baht(t.net)}<\/td><\/tr>`;
   $('#cards').innerHTML = list.map(({r, a, c}) => `<div class="pcard" data-name="${h(r.name)}">
     <div class="top"><span class="nm">${h(r.name)}<\/span><span class="net">${baht(c.net)} ฿<\/span><\/div>
-    <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
+    <div class="sub">${h(c.inR || r.in) || '–'} – ${h(c.outR || r.out) || '–'}${rawNote(r, c)}${c.extraBreak ? ' · พักเพิ่ม ' + c.extraBreak + ' น.' + (c.autoBreak ? ' (อัตโนมัติ)' : '') : ''}${c.absent ? ' · ขาด ' + c.absent + ' น.' : ''} · ปกติ ${dur(c.normal)}${c.ot ? ' · OT ' + hmStr(c.ot) + ' = ' + baht(c.otPay) + ' ฿' : ''}${c.deduct ? ' · หัก ' + baht(c.deduct) : ''}<\/div>
     <div>${tags(c, a, r)}<\/div><\/div>`).join('') +
     `<div class="pcard"><div class="top"><span class="nm">รวม ${t.people} คน<\/span><span class="net">${baht(t.net)} ฿<\/span><\/div><\/div>`;
   fxPlay('day'); // เล่นเฉพาะเมื่อผู้ใช้เพิ่งเปลี่ยนวันที่ / เข้าแท็บ (ไม่เล่นตอนวาดซ้ำหลังบันทึก)
@@ -1085,7 +1091,8 @@ function calcHtml(r, c){
   const s = S.settings;
   return `<div class="calc">
     <div><span>เวลาที่ใช้คิด (ปัดแล้ว)<\/span><span>${h(c.inR)} – ${h(c.outR)}<\/span><\/div>
-    <div><span>เวลาทำงาน (หักพักเที่ยง ${c.lunch} น.${c.extraBreak ? ` + พักเพิ่ม ${c.extraBreak} น.${c.autoBreak ? ' อัตโนมัติ' : ''}` : ''})<\/span><span>${hmStr(c.work)} ชม.<\/span><\/div>
+    <div><span>เวลาทำงาน (หักพักเที่ยง ${c.lunch} น.${c.extraBreak ? ` + พักเพิ่ม ${c.extraBreak} น.${c.autoBreak ? ' อัตโนมัติ' : ''}` : ''}${c.absent ? ` + ขาดงาน ${c.absent} น.` : ''})<\/span><span>${hmStr(c.work)} ชม.<\/span><\/div>
+    ${c.absentList && c.absentList.length ? `<div class="warn"><span>ขาดงาน ${h(c.absentList.join(', '))} — ไม่คิดค่าแรง<\/span><span>${c.absent ? c.absent + ' นาที' : 'ไม่อยู่ในเวลาทำงาน'}<\/span><\/div>` : ''}
     ${c.late ? `<div class="warn"><span>มาสาย (นับจาก ${s.start})<\/span><span>${c.late} นาที<\/span><\/div>` : ''}
     ${c.special
       ? `<div><span>ปกติ ${hrs(c.normal)} จาก ${hrs(c.special.stdMin)} ชม. (ทำครบ = ${baht(c.special.dayWage)} บาท)<\/span><span>${baht(c.normalPay)}<\/span><\/div>`
@@ -1099,13 +1106,15 @@ function calcHtml(r, c){
 
 function openPerson(name){
   const d = S.cache[S.date]; const r = d.rows.find(x => x.name === name); if(!r) return;
-  const a = Object.assign({noLunch:false, breakMin:0, breakSet:false, deduct:0, note:''}, d.adj[name]);
+  const a = Object.assign({noLunch:false, breakMin:0, breakSet:false, deduct:0, note:'', absent:[]}, d.adj[name]);
   const manual = a.breakSet || a.breakMin > 0;
   const m = modal(`<h2>${h(name)}<\/h2><div class="muted">${h(thDay(S.date, true))} · เข้า ${h(r.in) || '–'} ออก ${h(r.out) || '–'} <span class="hint">(แถว ${r.row} ในชีต)<\/span><\/div>
     <div class="row"><label for="fBreak"><b>พักเพิ่ม<\/b> นอกจากพักเที่ยง (นาที)<\/label><input type="number" id="fBreak" min="0" max="600" step="5" value="${manual ? a.breakMin : ''}" placeholder="อัตโนมัติ"><\/div>
     <div class="qchips"><button type="button" class="chip" data-b="auto">อัตโนมัติ<\/button>${BREAK_CHOICES.map(n => `<button type="button" class="chip" data-b="${n}">${n ? n + ' น.' + (n === BREAK_STANDARD ? ' (มาตรฐาน)' : '') : 'ไม่พัก'}<\/button>`).join('')}<\/div>
     <div class="hint" id="fBreakHint"><\/div>
     <div class="row"><label for="fNoLunch">ไม่พักเที่ยง (ไม่หัก ${h(S.settings.lunchStart)}–${h(S.settings.lunchEnd)})<\/label><input type="checkbox" id="fNoLunch" ${a.noLunch ? 'checked' : ''}><\/div>
+    <div class="row"><label><b>ขาดงาน<\/b> ช่วงที่ไม่คิดค่าแรง<\/label><button type="button" class="btn" id="fAbAdd">+ เพิ่มช่วง<\/button><\/div>
+    <div id="fAbList"><\/div>
     <div class="row"><label for="fDeduct">หักอื่นๆ (บาท)<\/label><input type="number" id="fDeduct" min="0" step="0.01" value="${a.deduct || ''}" placeholder="0"><\/div>
     <div class="row"><input type="text" class="wide" id="fNote" maxlength="200" placeholder="หมายเหตุ (เช่น เบิกล่วงหน้า)" value="${h(a.note)}"><\/div>
     ${r.note ? `<div class="hint" style="margin-top:8px">หมายเหตุในชีต: ${h(r.note)}<\/div>` : ''}
@@ -1115,7 +1124,16 @@ function openPerson(name){
   // ช่องพักเพิ่มว่าง = อัตโนมัติ (ตามกฎออกงานตั้งแต่ autoBreakAfter), ใส่ตัวเลข (รวม 0) = กำหนดเอง
   const cur = () => { const raw = $('#fBreak', m.el).value.trim();
     return { noLunch: $('#fNoLunch', m.el).checked, breakSet: raw !== '', breakMin: raw === '' ? 0 : Math.round(Number(raw) || 0),
-      deduct: Number($('#fDeduct', m.el).value) || 0, note: $('#fNote', m.el).value.trim() }; };
+      deduct: Number($('#fDeduct', m.el).value) || 0, note: $('#fNote', m.el).value.trim(),
+      absent: [...m.el.querySelectorAll('.abrow')].map(x => ({from: $('.abF', x).value, to: $('.abT', x).value})).filter(x => x.from && x.to) }; };
+  // ขาดงาน: แต่ละแถว = ตั้งแต่ … ถึง … (ช่องเวลาแบบ 24 ชม.)
+  const abRow = (x, isNew) => { const el = document.createElement('div'); el.className = 'abrow' + (isNew ? ' new' : '');
+    el.innerHTML = `<input type="time" class="abF" aria-label="ขาดงานตั้งแต่" value="${h(pad5(x.from))}"><span class="muted">ถึง<\/span><input type="time" class="abT" aria-label="ขาดงานถึง" value="${h(pad5(x.to))}"><button type="button" class="btn x" title="ลบช่วงนี้" aria-label="ลบช่วงนี้">✕<\/button>`;
+    $('.x', el).onclick = () => { el.remove(); abBtn(); upd(); };
+    $('#fAbList', m.el).appendChild(el); abBtn(); return el; };
+  const abBtn = () => { $('#fAbAdd', m.el).disabled = m.el.querySelectorAll('.abrow').length >= 5; };
+  (a.absent || []).forEach(x => abRow(x));
+  $('#fAbAdd', m.el).onclick = () => { const el = abRow({from:'', to:''}, true); $('.abF', el).focus(); upd(); };
   const upd = () => {
     const v = cur(), c = CALC.row(r, S.settings, v);
     m.el.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on', b.dataset.b === 'auto' ? !v.breakSet : v.breakSet && +b.dataset.b === v.breakMin));
@@ -1123,12 +1141,15 @@ function openPerson(name){
       : c.autoBreak ? `อัตโนมัติ: ออกงานตั้งแต่ ${S.settings.autoBreakAfter} น. → หักพัก ${c.extraBreak} นาที` : `อัตโนมัติ: ไม่หักพักเพิ่ม (ออกก่อน ${S.settings.autoBreakAfter} น.)`;
     $('#fCalc', m.el).innerHTML = calcHtml(r, c);
   };
-  m.el.querySelectorAll('input').forEach(i => i.addEventListener('input', upd));
+  m.el.addEventListener('input', upd); m.el.addEventListener('change', upd);
   m.el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { $('#fBreak', m.el).value = b.dataset.b === 'auto' ? '' : b.dataset.b; upd(); });
   upd();
   $('#fSave', m.el).onclick = async () => {
     const v = cur(); if(v.deduct < 0){ toast('หักเงินต้องไม่ติดลบ'); return; }
     if(v.breakMin < 0 || v.breakMin > 600){ toast('พักเพิ่มต้องอยู่ระหว่าง 0–600 นาที'); return; }
+    const abHalf = [...m.el.querySelectorAll('.abrow')].some(x => !$('.abF', x).value !== !$('.abT', x).value);
+    if(abHalf){ toast('ขาดงาน: ใส่เวลาให้ครบทั้ง "ตั้งแต่" และ "ถึง" หรือกด ✕ ลบช่วงนั้น'); return; }
+    if(v.absent.some(x => x.from === x.to)){ toast('ขาดงาน: เวลาเริ่มกับเวลาสิ้นสุดต้องไม่เท่ากัน'); return; }
     $('#fSave', m.el).disabled = true;
     try{
       const res = await call('saveAdjust', Object.assign({date:S.date, name}, v));
@@ -1137,7 +1158,8 @@ function openPerson(name){
   };
 }
 
-const BREAK_STANDARD = 20; // พักเพิ่มมาตรฐานของบริษัท (นาที)
+const BREAK_STANDARD = 20;
+const pad5 = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }; // พักเพิ่มมาตรฐานของบริษัท (นาที)
 const BREAK_CHOICES = [0, 15, 20, 30, 45, 60];
 
 /** ใส่พักเพิ่มให้หลายคนพร้อมกัน (เช่น ทุกคนที่อยู่ OT พักกินข้าวเย็น 30 นาที) */
@@ -1246,7 +1268,7 @@ function buildWorkbook(days, label, only){
   days.forEach(date => computed(date).forEach(({r, a, c}) => {
     if(only && r.name !== only) return;
     detail.push([date, r.name, r.in, r.out, c.inR, c.outR, c.late, a.noLunch ? 'ใช่' : '', c.extraBreak || '', +hrs(c.work), +hrs(c.normal), +hrs(c.ot),
-      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, r.back ? 'เวลาเข้าลงย้อนหลัง' : '', c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
+      c.normalPay, c.otPay, c.deduct, c.net, [c.ok ? '' : c.problem, r.back ? 'เวลาเข้าลงย้อนหลัง' : '', c.absentList && c.absentList.length ? 'ขาดงาน ' + c.absentList.join(', ') + ' (ไม่คิดค่าแรง ' + (c.absent || 0) + ' นาที)' : '', c.autoBreak ? 'พักอัตโนมัติ (ออกตั้งแต่ ' + s.autoBreakAfter + ')' : '', a.note || ''].filter(Boolean).join(' · ')]);
     const p = per[r.name] || (per[r.name] = {days:0, late:0, normal:0, ot:0, normalPay:0, otPay:0, deduct:0, net:0});
     p.days++; p.late += c.late; p.normal += c.normal; p.ot += c.ot;
     p.normalPay += c.normalPay; p.otPay += c.otPay; p.deduct += c.deduct; p.net += c.net;
@@ -2160,7 +2182,7 @@ const DEMO_API = (() => {
   const DEF_STAFF = { regular: [{name:'สมชาย ใจดี (ชาย)', bank:'กสิกร 1234567890'}, {name:'สมหญิง รักงาน (หญิง)', bank:'SCB 9876543210'}, {name:'มานะ ขยัน (มานะ)', bank:''}, {name:'ปิติ ยิ้มแย้ม (ปิติ)', bank:'กรุงไทย 1112223334'}],
     extra: [{name:'ชูใจ สดใส (ใจ)', bank:''}, {name:'วีระ กล้าหาญ (วี)', bank:'ออมสิน 020310900384'}] }; // มาลี / ดวงใจ / พิเศษ ไม่ได้จัดกลุ่ม (ทดสอบส่วน "ยังไม่ได้จัดกลุ่ม")
   const setAdj = (date, fn) => { st.adj = st.adj || {}; const a = st.adj[date] = st.adj[date] || {}; fn(a);
-    Object.keys(a).forEach(n => { const x = a[n]; if(!x.noLunch && !x.breakMin && !x.breakSet && !x.deduct && !x.note) delete a[n]; }); save(); return {adj:a, sync:{}}; };
+    Object.keys(a).forEach(n => { const x = a[n]; if(x.absent && !x.absent.length) delete x.absent; if(!x.noLunch && !x.breakMin && !x.breakSet && !x.deduct && !x.note && !x.absent) delete a[n]; }); save(); return {adj:a, sync:{}}; };
   return {
     bootstrap(){ const c = {}; rows.forEach(r => c[r.date] = (c[r.date] || 0) + 1);
       return { version:'demo', settings:Object.assign({}, DEF, st.settings), staff: st.staff || DEF_STAFF, dates:Object.keys(c).sort().map(d => ({date:d, count:c[d]})),
@@ -2168,8 +2190,8 @@ const DEMO_API = (() => {
     getRows({date, from, to}){ from = from || date; to = to || date; const rs = rows.filter(r => r.date >= from && r.date <= to);
       const adj = {}; rs.forEach(r => adj[r.date] = (st.adj || {})[r.date] || {}); return {rows:rs, adj}; },
     saveSettings(v){ st.settings = Object.assign({}, DEF, st.settings, v); save(); return {settings:st.settings, sync:{}}; },
-    saveAdjust({date, name, noLunch, breakMin, breakSet, deduct, note}){
-      return setAdj(date, a => a[name] = {noLunch:!!noLunch, breakMin:breakSet ? Math.round(+breakMin || 0) : 0, breakSet:!!breakSet, deduct:Math.max(0, +deduct || 0), note:note || ''}); },
+    saveAdjust({date, name, noLunch, breakMin, breakSet, deduct, note, absent}){
+      return setAdj(date, a => a[name] = {absent:absent || [], noLunch:!!noLunch, breakMin:breakSet ? Math.round(+breakMin || 0) : 0, breakSet:!!breakSet, deduct:Math.max(0, +deduct || 0), note:note || ''}); },
     saveBreaks({date, names, breakMin, auto}){
       return setAdj(date, a => names.forEach(n => a[n] = Object.assign({}, a[n], {breakMin:auto ? 0 : Math.round(+breakMin || 0), breakSet:!auto}))); },
     saveStaff({regular, extra}){ st.staff = {regular: regular || [], extra: extra || []}; save(); return {staff: st.staff}; },
