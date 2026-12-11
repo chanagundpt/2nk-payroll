@@ -711,6 +711,8 @@ async function remoteCall(fn, args){
     if(ms > 8000 || (!j.ok && !j.auth)) slowNote(fn, ms, j.ok ? '' : j.error);
     if(j.ok){ slowFlush(key); return j.result; }
     if(!j.auth) throw new Error(j.error || 'ผิดพลาด');
+    // ระบบล็อก (มีคนใส่รหัสผิดหลายครั้ง) ไม่ได้แปลว่ารหัสของเครื่องนี้ผิด → ไม่ลบรหัสที่จำไว้ แค่แจ้งให้รอ (ข้อความเดียวกับ checkKey_ ใน Api.gs)
+    if(/ล็อกไว้/.test(j.error || '')) throw new Error(j.error);
     setKey(''); await needLogin(j.error);
   }
   throw new Error('เข้าสู่ระบบไม่สำเร็จ');
